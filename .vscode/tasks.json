@@ -1,0 +1,111 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "API: build",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/NostalgiaByte.API/src/NostalgiaByte.Api/NostalgiaByte.Api.csproj"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/NostalgiaByte.API"
+      },
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "API: run",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/NostalgiaByte.API/src/NostalgiaByte.Api/NostalgiaByte.Api.csproj",
+        "--launch-profile",
+        "http"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/NostalgiaByte.API"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "nostalgiabyte-api",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".*",
+          "endsPattern": ".*Now listening on: http://localhost:5080"
+        }
+      },
+      "presentation": {
+        "group": "nostalgiabyte",
+        "panel": "dedicated",
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "Vue: build",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": [
+        "run",
+        "build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/NostalgiaByte.Vue"
+      },
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Vue: dev",
+      "type": "process",
+      "command": "npm.cmd",
+      "args": [
+        "run",
+        "dev",
+        "--",
+        "--host",
+        "localhost"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/NostalgiaByte.Vue"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "nostalgiabyte-vite",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".*",
+          "endsPattern": ".*Local:\\s+http://localhost:5173/"
+        }
+      },
+      "presentation": {
+        "group": "nostalgiabyte",
+        "panel": "dedicated",
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "API + Vue: run together",
+      "dependsOn": [
+        "API: run",
+        "Vue: dev"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "nostalgiabyte",
+        "panel": "shared",
+        "reveal": "always"
+      }
+    }
+  ]
+}

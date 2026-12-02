@@ -1,0 +1,62 @@
+using Microsoft.EntityFrameworkCore;
+using NostalgiaByte.DAL.Data;
+using NostalgiaByte.DAO;
+
+namespace NostalgiaByte.DAL.Repositories;
+
+internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IGameConsoleRepository
+{
+    public async Task<IReadOnlyList<GameConsole>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        return await dbContext.GameConsoles
+            .AsNoTracking()
+            .Where(console => console.DeletedAtUtc == null)
+            .OrderBy(console => console.Name)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<GameConsole?> GetByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        return dbContext.GameConsoles
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                console => console.Id == id && console.DeletedAtUtc == null,
+                cancellationToken);
+    }
+
+    public async Task<GameConsole> CreateAsync(
+        GameConsole console,
+        CancellationToken cancellationToken)
+    {
+        await dbContext.GameConsoles.AddAsync(console, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return console;
+    }
+
+    public async Task UpdateAsync(
+        GameConsole console,
+        CancellationToken cancellationToken)
+    {
+        dbContext.GameConsoles.Update(console);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var console = await dbContext.GameConsoles
+            .SingleOrDefaultAsync(
+                item => item.Id == id && item.DeletedAtUtc == null,
+                cancellationToken);
+
+        if (console is null)
+        {
+            return false;
+        }
+
+        var deletedAtUtc = DateTime.UtcNow;
+        console.DeletedAtUtc = deletedAtUtc;
+        console.UpdatedAtUtc = deletedAtUtc;
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+}

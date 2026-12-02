@@ -1,21 +1,15 @@
 ---
 name: task-logger
-description: Updates the project state files (.md) when a task is completed or progress is made.
+description: Record NostalgiaByte task progress in existing project state files when the task and user permit documentation changes.
 ---
 
-# Task Logger Protocol
+# Task Logger
 
-**GOAL**: Persist progress to disk so context is never lost.
+When project state updates are in scope:
 
-## Rules for Updating
+1. Update `docs/active-plan/session_context.md` first with the current task, granular progress, and verification results, preserving unrelated state.
+2. Update an active plan's checklist only when the work is implemented and its stated verification gate has passed. Do not invent a plan or overwrite unrelated checklists.
 
-1. **Session Context**: Always update `docs/active-plan/session_context.md` first.
-    - Overwrite the "Checklist" section with the current granular status.
-2. **Master Plan**: You are ONLY allowed to mark `[x]` in `docs/active-plan/*.md` if:
-    - The code is implemented.
-    - The **Verification Gate** defined in the plan has passed.
+Respect explicit scope restrictions on file changes. When documentation changes are out of scope, report progress in the conversation instead.
 
-## Auto-Commit Message
-
-When you update a plan file, suggest a git commit message in this format:
-`docs: update plan status - completed [Task Name]`
+When a plan file is updated, suggest `docs: update plan status - completed [Task Name]`; do not commit without authorization.

@@ -1,82 +1,19 @@
 ---
 agent: agent
-description: Scaffold a complete CRUD endpoint for a new resource in the JMAC .NET API — DAO entity, DAL repository, service, controller, DTOs, and authorization policy wiring.
-tools: [vscode, execute, read, agent, edit, search, web, browser, vscode.mermaid-chat-features/renderMermaidDiagram, ms-azuretools.vscode-containers/containerToolsConfig, todo]
+description: Scaffold a NostalgiaByte API resource using the existing entity, repository, service, controller, and authorization patterns.
 ---
 
 # Scaffold .NET API Endpoint
 
-Scaffold a full, production-ready CRUD endpoint for a new resource in the JMAC .NET API.
+Ask for the resource name, fields, relationships, validation rules, access requirements, and deletion behavior if they are not clear. Treat existing catalog reads as public and mutations as permission-protected unless the request specifies otherwise.
 
-## Inputs needed
+Follow the manufacturer resource as a starting point; adapt it to the requested contract rather than assuming every resource needs identical CRUD operations.
 
-If not already provided in context, ask for:
-- **Resource name** (singular PascalCase, e.g. `Invoice`, `Job`, `Contact`)
-- **Fields** — name, C# type, required/optional, any FK relationships
-- **Required roles / permissions** — which permission claims gate each operation (default: `resource.read`, `resource.create`, `resource.update`, `resource.delete`)
-- **Soft-delete or hard-delete?** (default: soft-delete with `DeletedAt` timestamp)
+1. Add the entity in `NostalgiaByte.API/src/NostalgiaByte.DAO/` and EF configuration in `NostalgiaByte.API/src/NostalgiaByte.DAL/Configurations/`. Follow the existing UTC timestamp and soft-delete conventions when applicable.
+2. Add repository interface and implementation in `NostalgiaByte.API/src/NostalgiaByte.DAL/Repositories/`. Use cancellation tokens, exclude soft-deleted records where appropriate, and use no-tracking reads; add read models when needed.
+3. Add validated request and response contracts under `NostalgiaByte.API/src/NostalgiaByte.Api/Contracts/`, plus a service interface and implementation in `Services/` to map data and implement resource rules.
+4. Add the controller in `Controllers/`. Follow existing status codes and handle missing records explicitly, as `ManufacturersController` does; do not assume a global exception handler maps them to 404.
+5. Add permission policies under `Authorization/`, register them and the service in `Program.cs`, and register the repository in DAL `DependencyInjection.cs`. Apply policies to mutations and preserve public reads unless requirements say otherwise. Update the development Editor role's claims in `Seeders/IdentitySeeder.cs` when new permissions are required.
+6. When the data model changes, follow the `ef-migration` skill and the repository README. Do not apply migrations, seed, or reset a database without authorization.
 
-## What to generate
-
-Generate files in this exact order:
-
-### 1. DAO entity (`DAO/`)
-Create `{Resource}.cs` inheriting from or following the pattern of existing entities in `DAO/`. Include:
-- Primary key `int Id`
-- All specified fields with correct nullability
-- `CreatedAt` and `UpdatedAt` timestamps
-- `DeletedAt` nullable DateTime for soft-delete (unless hard-delete was specified)
-
-### 2. DAL repository (`DAL/Repositories/`)
-Create `I{Resource}Repository.cs` interface and `{Resource}Repository.cs` implementation:
-- `GetByIdAsync(int id)` — excludes soft-deleted records
-- `GetAllAsync()` — excludes soft-deleted records, returns `IEnumerable`
-- `CreateAsync({Resource} entity)`
-- `UpdateAsync({Resource} entity)`
-- `DeleteAsync(int id)` — sets `DeletedAt` on soft-delete, removes on hard-delete
-- Inject `ApplicationDbContext` via constructor
-- Use `AsNoTracking()` on read queries
-- Use `EnableRetryOnFailure()` is already on the context — do not add it again here
-
-### 3. Service (`SapereAPI/Services/`)
-Create `I{Resource}Service.cs` interface and `{Resource}Service.cs` implementation:
-- Mirror the repository operations but accept/return DTOs, not entities
-- Inject `I{Resource}Repository` via constructor
-- Map between entity and DTOs inside the service — not in the controller, not in the repo
-- Throw `KeyNotFoundException` when a record is not found (the global exception handler converts this to 404)
-
-### 4. DTOs (`SapereAPI/Contracts/{Resource}/`)
-Create:
-- `{Resource}Response.cs` — what clients receive
-- `Create{Resource}Request.cs` — input for POST, with `[Required]` and validation attributes
-- `Update{Resource}Request.cs` — input for PUT
-
-### 5. Controller (`SapereAPI/Controllers/`)
-Create `{Resource}sController.cs`:
-- Route: `[Route("api/[controller]")]`
-- `[ApiController]`
-- Full CRUD: `GET /`, `GET /{id}`, `POST /`, `PUT /{id}`, `DELETE /{id}`
-- Apply `[Authorize(Policy = "resource.action")]` to every action — use the actual permission strings from step 6
-- Return correct HTTP status codes: `Ok()`, `Created()`, `NoContent()`, `NotFound()`, `BadRequest()`
-- Inject `I{Resource}Service` via constructor
-
-### 6. Permission policy wiring (`SapereAPI/Authorisation/`)
-Add the four permission claims (`{resource}.read`, `{resource}.create`, `{resource}.update`, `{resource}.delete`) to the policy registration, following the exact pattern used by `client.*` or `user.*` policies already in that file.
-
-### 7. Service registration
-Add `I{Resource}Repository` → `{Resource}Repository` and `I{Resource}Service` → `{Resource}Service` to the DI container in `ServiceCollectionExtensions.cs`, following the existing registration pattern.
-
-### 8. EF migration reminder
-After generating the above, output a reminder:
-```
-Next step: add EF migration
-cd DAL
-dotnet ef migrations add Add{Resource}Table --startup-project ../SapereAPI
-dotnet ef database update --startup-project ../SapereAPI
-```
-
-## Quality checks before finishing
-- Confirm every controller action has an `[Authorize(Policy = "...")]` attribute — no unprotected actions.
-- Confirm no `await` is missing on async calls.
-- Confirm DTOs are in `Contracts/{Resource}/` and not mixed into the entity or repo files.
-- Confirm soft-delete queries filter on `DeletedAt == null`.
+Build the API, run relevant tests if available, and check authorization, validation, missing-record behavior, and CSRF handling for mutations. Report any checks that could not be run.

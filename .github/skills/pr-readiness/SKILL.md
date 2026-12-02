@@ -1,114 +1,25 @@
 ---
 name: pr-readiness
-description: >
-  Runs a structured pre-PR checklist for the JMAC solution — Vue lint, .NET tests,
-  migration state, and authorization coverage. Use before raising a pull request
-  on any branch that touches the API or SPA. Surfaces blockers before they reach CI.
+description: Check NostalgiaByte changes for pull request readiness, including builds, available tests, authorization, migrations, and UI navigation. Use before opening a PR touching the API or Vue app.
 ---
 
-# PR Readiness Check — JMAC
+# PR Readiness
 
-This skill walks through every gate that CI will enforce and the security reviewer will flag. Run this before pushing a PR branch. It will not fix issues for you — it surfaces them so you can fix them before wasting a CI run.
+Review the changed files and run the checks relevant to the change; report pass, fail, and unavailable checks without claiming nonexistent CI gates.
 
-## Step 1 — Vue lint (zero-warning policy)
+## Build and tests
 
-```bash
-cd vue-client
-npm run lint
-```
+1. Run `npm run build` in `NostalgiaByte.Vue` for frontend changes. There is currently no lint or test script; report that gap instead of inventing one. Check UI loading, error, empty, responsive, navigation, and permission states as applicable.
+2. Run `dotnet build` in `NostalgiaByte.API` for API changes; run relevant tests if test projects exist, otherwise report the gap. Record failures and skipped checks without attributing them to CI without evidence.
 
-**Pass condition:** exits with code 0 and zero warnings.
+## Changed-file checklist
 
-If it fails:
-1. Run `npm run lint:fix` to auto-fix what it can.
-2. Re-run `npm run lint` and resolve remaining issues manually.
-3. Do not disable ESLint rules inline (`// eslint-disable`) without a comment explaining why — the reviewer will ask.
+- Controllers: check HTTP verbs, status codes, input validation, and the intended public-read versus permission-protected mutation contract. Verify CSRF handling for mutations.
+- Services and repositories: check interface and dependency registration, asynchronous calls, cancellation, and soft-delete filtering where applicable.
+- Views and routes: use the guard enforced by `src/router/index.js` for Editor-only routes. Check home and header navigation for appropriate links and verify loading and error states.
+- API modules and forms: use the shared Axios client, align form validation with API contracts, and avoid hardcoded API base URLs.
+- Migrations: review generated operations and snapshot for compatibility and data loss. Do not apply, reset, roll back, or seed a database without explicit authorization. Normal API startup applies migrations; consult the `ef-migration` skill before database verification.
 
-## Step 2 — .NET build
+## Report
 
-```bash
-cd dotnet-api
-dotnet build SapereWebAPI.sln --configuration Release
-```
-
-**Pass condition:** no errors, no warnings treated as errors.
-
-A clean debug build is not sufficient — Release mode can expose unused variable warnings and null analysis differences.
-
-## Step 3 — .NET tests
-
-```bash
-cd dotnet-api
-dotnet test WebAPI.Tests/WebAPI.Tests.csproj --logger "console;verbosity=normal"
-```
-
-**Pass condition:** 0 failures, 0 errors. Skipped tests are acceptable only if they have `[Fact(Skip = "reason")]` with a legitimate reason — raise them in the PR description.
-
-If a test fails that was already failing on `main`, note it in the PR but do not merge while tests are red.
-
-## Step 4 — Migration state check
-
-```bash
-cd dotnet-api
-dotnet ef migrations list --project DAL/DAL.csproj --startup-project SapereAPI/WebAPI.csproj
-```
-
-**Pass condition:** No migrations listed as pending.
-
-If migrations are pending: apply them locally to confirm they work, then include the migration file in the PR. Never raise a PR with a migration that you have not applied to your local dev database and verified.
-
-If your PR adds a new migration: open the generated `Up()` and `Down()` methods and confirm `Down()` correctly reverses `Up()`. EF generates incorrect rollback code for column renames — fix it manually.
-
-## Step 5 — New files checklist
-
-For every new file in the PR, confirm:
-
-**New .NET controller?**
-- [ ] Every action has `[Authorize(Policy = "...")]` — no bare `[Authorize]`, no role-based attributes.
-- [ ] No action is missing an HTTP verb attribute (`[HttpGet]`, `[HttpPost]`, etc.).
-- [ ] The controller is registered (DI container wiring is automatic via `[ApiController]`, but the service it injects must be registered in `ServiceCollectionExtensions.cs`).
-
-**New .NET service or repository?**
-- [ ] Interface and implementation are both present.
-- [ ] Both are registered in `ServiceCollectionExtensions.cs`.
-- [ ] All public methods are `async Task<T>` — no blocking `.Result` or `.Wait()`.
-
-**New Vue view?**
-- [ ] Route entry added in `src/router/index.js` with correct `meta.requiresAuth` and `meta.roles`.
-- [ ] Component uses `<script setup>` — no Options API.
-- [ ] API calls go through the store, not directly from the component.
-- [ ] Error states are handled (not silently swallowed).
-
-**New Vue API module?**
-- [ ] Imports the Axios instance from `@/api/axios.js` — not raw `axios`.
-- [ ] No hardcoded base URLs.
-
-**New DTO or form?**
-- [ ] Input DTOs have validation attributes (`[Required]`, `[MaxLength]`, `[EmailAddress]`).
-- [ ] Vue forms use VeeValidate + Yup — no manual validation logic.
-
-## Step 6 — PR description minimum bar
-
-Before opening the PR, confirm your description includes:
-- What the change does in one sentence.
-- What to test manually (what route/endpoint to hit, what input to use).
-- Whether a migration is included and what it changes.
-- Any known gaps or things left for follow-up.
-
-A PR with no description will be sent back.
-
-## Summary output
-
-After working through all steps, produce:
-
-```
-PR Readiness Summary
-====================
-Vue lint:         PASS / FAIL
-.NET build:       PASS / FAIL
-.NET tests:       PASS / FAIL (N failed)
-Migration state:  PASS / FAIL (N pending)
-New file checks:  PASS / FAIL (list issues)
-
-Blockers: [list or "None — ready to push"]
-```
+Summarize each relevant build, test, authorization, UI, and migration check as pass, fail, or not run, with blockers and reasons. The PR description should state the change, validation, migrations, and known gaps. Do not push or open a PR without the user's request.

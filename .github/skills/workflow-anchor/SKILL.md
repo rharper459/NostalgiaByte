@@ -1,28 +1,12 @@
 ---
 name: workflow-anchor
-description: Triggers at the start of a session or when context is lost to load the active plan and session state.
+description: Load NostalgiaByte's active plan and session state at the start of a session or after context loss.
 ---
 
-# Workflow Anchor Protocol
+# Workflow Anchor
 
-**GOAL**: You must align your internal state with the project's rigid file-based state machine.
+Read `docs/active-plan/session_context.md` and look for other plan Markdown files in `docs/active-plan/`. Summarize any active feature, current mode, and next unchecked item when present. If there is no separate plan or no pending work, say so without inventing a feature or mode.
 
-## 1. Locate the Truth
+Report these as **Active Feature**, **Current Mode**, and **Immediate Task**, using the plan and session state as evidence; mark any missing value as unavailable.
 
-You must perform these reads immediately:
-
-1. **Read the Active Plan**: Scan `docs/active-plan/` and find the single `.md` file (e.g., `WORKOUT_ANALYSIS_MASTER.md`).
-2. **Read Session State**: Read `docs/active-plan/session_context.md`.
-
-## 2. Report Status
-
-After reading, you must output a summary block:
-> **🛡️ Aegis Context Loaded**
-
-> * **Active Feature**: [Title from Plan]
-> * **Current Mode**: [Feature | Hotfix] (Derived from Session Context)
-> * **Immediate Task**: [The first unchecked box in the Plan OR the active item in Session Context]
-
-## 3. Conflict Check
-
-If `session_context.md` says we are doing Task A, but the Plan says Task A is already `[x]`, **HALT** and ask the user to resolve the state conflict.
+Treat the user's current request as authoritative. If an active plan and session state genuinely disagree about unfinished work, flag the discrepancy and ask before continuing that work; do not treat completed historical checklist items as an active conflict.

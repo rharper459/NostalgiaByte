@@ -1,0 +1,16 @@
+using NostalgiaByte.DAO;
+
+namespace NostalgiaByte.DAL.Repositories;
+
+public interface IGameConsoleRepository
+{
+    Task<IReadOnlyList<GameConsole>> GetAllAsync(CancellationToken cancellationToken);
+
+    Task<GameConsole?> GetByIdAsync(int id, CancellationToken cancellationToken);
+
+    Task<GameConsole> CreateAsync(GameConsole console, CancellationToken cancellationToken);
+
+    Task UpdateAsync(GameConsole console, CancellationToken cancellationToken);
+
+    Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
+}
