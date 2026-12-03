@@ -1,5 +1,6 @@
 <script setup>
 import { reactive, watch } from 'vue'
+import { dateInputValue } from '../../utils/dates'
 import FormField from '../molecule/FormField.vue'
 import FormActions from '../molecule/FormActions.vue'
 
@@ -26,7 +27,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel', 'clear-server-errors'])
 const form = reactive({
   name: '',
-  manufacturerID: '',
+  manufacturerId: '',
   releaseDate: '',
   consoleGeneration: 1,
   unitsSold: 0,
@@ -35,14 +36,10 @@ const form = reactive({
 })
 const errors = reactive({})
 
-function dateInputValue(value) {
-  return value ? String(value).slice(0, 10) : ''
-}
-
 function syncForm(value) {
   Object.assign(form, {
     name: value.name ?? '',
-    manufacturerID: value.manufacturerID ?? '',
+    manufacturerId: value.manufacturerId ?? '',
     releaseDate: dateInputValue(value.releaseDate),
     consoleGeneration: value.consoleGeneration ?? 1,
     unitsSold: value.unitsSold ?? 0,
@@ -58,9 +55,9 @@ function validate() {
 
   if (!form.name.trim()) errors.name = 'CONSOLE NAME IS REQUIRED.'
   if (form.name.trim().length > 100) errors.name = 'CONSOLE NAME IS TOO LONG.'
-  if (!Number(form.manufacturerID)) errors.manufacturerID = 'SELECT A MANUFACTURER.'
+  if (!Number(form.manufacturerId)) errors.manufacturerId = 'SELECT A MANUFACTURER.'
   if (!form.releaseDate) errors.releaseDate = 'RELEASE DATE IS REQUIRED.'
-  const manufacturer = props.manufacturers.find((item) => item.id === Number(form.manufacturerID))
+  const manufacturer = props.manufacturers.find((item) => item.id === Number(form.manufacturerId))
   if (form.releaseDate && manufacturer?.foundedDate && form.releaseDate < dateInputValue(manufacturer.foundedDate)) {
     errors.releaseDate = 'RELEASE DATE CANNOT BE BEFORE THE MANUFACTURER WAS FOUNDED.'
   }
@@ -83,7 +80,7 @@ function submitForm() {
 
   emit('submit', {
     name: form.name.trim(),
-    manufacturerID: Number(form.manufacturerID),
+    manufacturerId: Number(form.manufacturerId),
     releaseDate: form.releaseDate,
     consoleGeneration: Number(form.consoleGeneration),
     unitsSold: Number(form.unitsSold),
@@ -100,8 +97,8 @@ function submitForm() {
         <input v-model="form.name" class="pixel-input" maxlength="100" required>
       </FormField>
 
-      <FormField label="MANUFACTURER *" :error="errors.manufacturerID || serverErrors.manufacturerID">
-        <select v-model="form.manufacturerID" class="pixel-input" required>
+      <FormField label="MANUFACTURER *" :error="errors.manufacturerId || serverErrors.manufacturerId">
+        <select v-model="form.manufacturerId" class="pixel-input" required>
           <option value="" disabled>SELECT MAKER</option>
           <option v-for="manufacturer in manufacturers" :key="manufacturer.id" :value="manufacturer.id">
             {{ manufacturer.name }}

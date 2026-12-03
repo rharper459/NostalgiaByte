@@ -1,19 +1,20 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import Swal from 'sweetalert2'
 import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
 import PixelButton from '../components/atom/PixelButton.vue'
 import DataTable from '../components/organism/DataTable.vue'
 import { useManufacturerLocations } from '../components/composables/useManufacturerLocations'
+import { useConfirmDelete } from '../components/composables/useConfirmDelete'
 import { useAuthStore } from '../stores/authStore'
 
-const { items, loading, error, manufacturerName, fetchManufacturerLocations, deleteManufacturerLocation } = useManufacturerLocations()
+const { items, loading, error, fetchManufacturerLocations, deleteManufacturerLocation } = useManufacturerLocations()
+const { confirmDelete } = useConfirmDelete()
 const authStore = useAuthStore()
 const router = useRouter()
 const isEditor = computed(() => authStore.hasRole('Editor'))
 const columns = [
-  { key: 'manufacturer', label: 'MANUFACTURER', sortLabel: 'Sort by manufacturer', value: (item) => manufacturerName(item.manufacturerID), sortValue: (item) => manufacturerName(item.manufacturerID) },
+  { key: 'manufacturer', label: 'MANUFACTURER', sortLabel: 'Sort by manufacturer', value: (item) => item.manufacturerName, sortValue: (item) => item.manufacturerName },
   { key: 'name', label: 'LOCATION', sortLabel: 'Sort by location', value: (item) => item.name, sortValue: (item) => item.name },
   { key: 'latitude', label: 'LATITUDE', sortLabel: 'Sort by latitude', value: (item) => item.latitude, sortValue: (item) => Number(item.latitude) },
   { key: 'longitude', label: 'LONGITUDE', sortLabel: 'Sort by longitude', value: (item) => item.longitude, sortValue: (item) => Number(item.longitude) },
@@ -24,14 +25,8 @@ async function loadRecords() {
   try { await fetchManufacturerLocations() } catch { return }
 }
 
-async function deleteRecord(location) {
-  const result = await Swal.fire({
-    title: 'DELETE RECORD?', text: `${location.name} will be removed from the archive.`,
-    icon: 'warning', showCancelButton: true, confirmButtonText: 'DELETE', cancelButtonText: 'CANCEL',
-    background: '#120824', color: '#f0f7f2', confirmButtonColor: '#ff4757', cancelButtonColor: '#26104a',
-  })
-  if (!result.isConfirmed) return
-  try { await deleteManufacturerLocation(location.id) } catch { return }
+function deleteRecord(location) {
+  return confirmDelete(location.name, () => deleteManufacturerLocation(location.id))
 }
 
 onMounted(() => {

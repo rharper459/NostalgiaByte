@@ -13,7 +13,7 @@ export function createEmptyGameConsole() {
   return {
     id: 0,
     name: '',
-    manufacturerID: '',
+    manufacturerId: '',
     releaseDate: '',
     consoleGeneration: 1,
     unitsSold: 0,

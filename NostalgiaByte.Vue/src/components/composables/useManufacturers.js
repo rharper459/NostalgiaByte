@@ -12,7 +12,7 @@ export function createEmptyManufacturer() {
   return {
     id: 0,
     name: '',
-    countryofOrigin: '',
+    countryOfOrigin: '',
     foundedDate: '',
     noLongerActiveDate: null,
     isActive: true,

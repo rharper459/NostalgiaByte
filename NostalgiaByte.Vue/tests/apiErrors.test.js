@@ -13,7 +13,7 @@ test('parseApiError: conflict preserves details and maps API fields to form keys
         traceId: 'trace-1',
         errors: {
           Name: ['Name already exists.'],
-          ManufacturerID: ['Select a manufacturer.'],
+          ManufacturerId: ['Select a manufacturer.'],
           '$.ReleaseDate': ['Invalid date.'],
         },
       },
@@ -27,7 +27,7 @@ test('parseApiError: conflict preserves details and maps API fields to form keys
   assert.equal(parsed.message, 'Name already exists.')
   assert.equal(parsed.code, 'console_name_exists')
   assert.equal(parsed.traceId, 'trace-1')
-  assert.deepEqual(parsed.fields, { name: 'Name already exists.', manufacturerID: 'Select a manufacturer.', releaseDate: 'Invalid date.' })
+  assert.deepEqual(parsed.fields, { name: 'Name already exists.', manufacturerId: 'Select a manufacturer.', releaseDate: 'Invalid date.' })
 })
 
 test('parseApiError: unauthenticated response asks the user to sign in', () => {

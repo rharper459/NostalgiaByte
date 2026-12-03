@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import Swal from 'sweetalert2'
 import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
 import PixelButton from '../components/atom/PixelButton.vue'
 import DataTable from '../components/organism/DataTable.vue'
@@ -9,6 +8,8 @@ import DisabledActionTooltip from '../components/molecule/DisabledActionTooltip.
 import SearchBar from '../components/molecule/SearchBar.vue'
 import { useAuthStore } from '../stores/authStore'
 import { useManufacturers } from '../components/composables/useManufacturers'
+import { useConfirmDelete } from '../components/composables/useConfirmDelete'
+import { formatUtcYear } from '../utils/dates'
 
 const {
   items,
@@ -17,14 +18,15 @@ const {
   fetchManufacturers,
   deleteManufacturer,
 } = useManufacturers()
+const { confirmDelete } = useConfirmDelete()
 const authStore = useAuthStore()
 const router = useRouter()
 const searchTerm = ref('')
 const isEditor = computed(() => authStore.hasRole('Editor'))
 const columns = [
   { key: 'name', label: 'MANUFACTURER', sortLabel: 'Sort by manufacturer name', value: (item) => item.name, sortValue: (item) => item.name },
-  { key: 'country', label: 'ORIGIN', sortLabel: 'Sort by country of origin', value: (item) => item.countryofOrigin, sortValue: (item) => item.countryofOrigin },
-  { key: 'foundedDate', label: 'FOUNDED', sortLabel: 'Sort by founded year', value: (item) => { const date = new Date(item.foundedDate); return Number.isNaN(date.getTime()) ? '----' : date.getUTCFullYear() }, sortValue: (item) => item.foundedDate ? new Date(item.foundedDate).getTime() : null },
+  { key: 'country', label: 'ORIGIN', sortLabel: 'Sort by country of origin', value: (item) => item.countryOfOrigin, sortValue: (item) => item.countryOfOrigin },
+  { key: 'foundedDate', label: 'FOUNDED', sortLabel: 'Sort by founded year', value: (item) => formatUtcYear(item.foundedDate), sortValue: (item) => item.foundedDate ? new Date(item.foundedDate).getTime() : null },
   { key: 'consoleCount', label: 'CONSOLES', sortLabel: 'Sort by console count', value: (item) => new Intl.NumberFormat('en-GB').format(item.totalConsolesCount ?? 0), sortValue: (item) => Number(item.totalConsolesCount) || 0 },
   { key: 'status', label: 'STATUS', sortLabel: 'Sort by status', sortValue: (item) => item.isActive ? 'active' : 'inactive' },
 ]
@@ -35,11 +37,9 @@ const filteredManufacturers = computed(() => {
   if (!query) return items.value
 
   return items.value.filter((manufacturer) => {
-    const year = manufacturer.foundedDate
-      ? new Date(manufacturer.foundedDate).getUTCFullYear()
-      : ''
+    const year = formatUtcYear(manufacturer.foundedDate, '')
 
-    return [manufacturer.name, manufacturer.countryofOrigin, year]
+    return [manufacturer.name, manufacturer.countryOfOrigin, year]
       .some((value) => String(value ?? '').toLowerCase().includes(query))
   })
 })
@@ -56,35 +56,8 @@ function editRecord(manufacturer) {
   router.push({ name: 'manufacturer-edit', params: { id: manufacturer.id } })
 }
 
-async function deleteRecord(manufacturer) {
-  const result = await Swal.fire({
-    title: 'DELETE RECORD?',
-    text: `${manufacturer.name} will be removed from the archive.`,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'DELETE',
-    cancelButtonText: 'CANCEL',
-    background: '#120824',
-    color: '#f0f7f2',
-    confirmButtonColor: '#ff4757',
-    cancelButtonColor: '#26104a',
-  })
-
-  if (!result.isConfirmed) return
-
-  try {
-    await deleteManufacturer(manufacturer.id)
-    await Swal.fire({
-      title: 'RECORD DELETED',
-      icon: 'success',
-      timer: 1300,
-      showConfirmButton: false,
-      background: '#120824',
-      color: '#f0f7f2',
-    })
-  } catch {
-    return
-  }
+function deleteRecord(manufacturer) {
+  return confirmDelete(manufacturer.name, () => deleteManufacturer(manufacturer.id))
 }
 
 onMounted(loadRecords)

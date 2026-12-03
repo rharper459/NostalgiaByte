@@ -11,7 +11,7 @@ import { useRequestError } from './useRequestError.js'
 
 export function createEmptyManufacturerLocation() {
   return {
-    manufacturerID: '',
+    manufacturerId: '',
     name: '',
     latitude: '',
     longitude: '',
@@ -43,9 +43,7 @@ export function useManufacturerLocations() {
 
   function fetchManufacturerLocations() {
     return request(async () => {
-      const [locations, lookup] = await Promise.all([getManufacturerLocations(), getManufacturers()])
-      items.value = locations
-      manufacturers.value = lookup
+      items.value = await getManufacturerLocations()
     })
   }
 
@@ -76,16 +74,8 @@ export function useManufacturerLocations() {
     })
   }
 
-  function manufacturerName(id) {
-    return manufacturers.value.find((manufacturer) => manufacturer.id === id)?.name ?? 'Unknown manufacturer'
-  }
-
-  function manufacturerConsoleCount(id) {
-    return manufacturers.value.find((manufacturer) => manufacturer.id === id)?.totalConsolesCount ?? 0
-  }
-
   return {
-    items, manufacturers, loading, error, fieldErrors, clearError, manufacturerName, manufacturerConsoleCount, fetchManufacturers,
+    items, manufacturers, loading, error, fieldErrors, clearError, fetchManufacturers,
     fetchManufacturerLocations, fetchManufacturerLocation, createManufacturerLocation,
     updateManufacturerLocation, deleteManufacturerLocation,
   }

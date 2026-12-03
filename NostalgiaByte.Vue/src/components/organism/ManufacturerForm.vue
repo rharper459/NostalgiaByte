@@ -1,5 +1,6 @@
 <script setup>
 import { reactive, watch } from 'vue'
+import { dateInputValue } from '../../utils/dates'
 import FormField from '../molecule/FormField.vue'
 import FormActions from '../molecule/FormActions.vue'
 
@@ -26,20 +27,16 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel', 'clear-server-errors'])
 const form = reactive({
   name: '',
-  countryofOrigin: '',
+  countryOfOrigin: '',
   foundedDate: '',
   noLongerActiveDate: '',
 })
 const errors = reactive({})
 
-function dateInputValue(value) {
-  return value ? String(value).slice(0, 10) : ''
-}
-
 function syncForm(value) {
   Object.assign(form, {
     name: value.name ?? '',
-    countryofOrigin: value.countryofOrigin ?? '',
+    countryOfOrigin: value.countryOfOrigin ?? '',
     foundedDate: dateInputValue(value.foundedDate),
     noLongerActiveDate: dateInputValue(value.noLongerActiveDate),
   })
@@ -52,11 +49,11 @@ function validate() {
 
   if (!form.name.trim()) errors.name = 'MANUFACTURER NAME IS REQUIRED.'
   if (form.name.trim().length > 100) errors.name = 'MANUFACTURER NAME IS TOO LONG.'
-  if (!form.countryofOrigin.trim()) errors.countryofOrigin = 'COUNTRY OF ORIGIN IS REQUIRED.'
-  if (form.countryofOrigin.trim().length > 100) errors.countryofOrigin = 'COUNTRY OF ORIGIN IS TOO LONG.'
+  if (!form.countryOfOrigin.trim()) errors.countryOfOrigin = 'COUNTRY OF ORIGIN IS REQUIRED.'
+  if (form.countryOfOrigin.trim().length > 100) errors.countryOfOrigin = 'COUNTRY OF ORIGIN IS TOO LONG.'
   if (!form.foundedDate) errors.foundedDate = 'FOUNDING DATE IS REQUIRED.'
   if (form.foundedDate && props.consoles.some((console) =>
-    Number(console.manufacturerID) === Number(props.modelValue.id) &&
+    Number(console.manufacturerId) === Number(props.modelValue.id) &&
     dateInputValue(console.releaseDate) < form.foundedDate)) {
     errors.foundedDate = 'FOUNDING DATE CANNOT BE AFTER AN EXISTING CONSOLE RELEASE.'
   }
@@ -72,7 +69,7 @@ function submitForm() {
 
   emit('submit', {
     name: form.name.trim(),
-    countryofOrigin: form.countryofOrigin.trim(),
+    countryOfOrigin: form.countryOfOrigin.trim(),
     foundedDate: form.foundedDate,
     noLongerActiveDate: form.noLongerActiveDate || null,
   })
@@ -86,8 +83,8 @@ function submitForm() {
         <input v-model="form.name" class="pixel-input" maxlength="100" required>
       </FormField>
 
-      <FormField label="COUNTRY OF ORIGIN *" :error="errors.countryofOrigin || serverErrors.countryofOrigin">
-        <input v-model="form.countryofOrigin" class="pixel-input" maxlength="100" required>
+      <FormField label="COUNTRY OF ORIGIN *" :error="errors.countryOfOrigin || serverErrors.countryOfOrigin">
+        <input v-model="form.countryOfOrigin" class="pixel-input" maxlength="100" required>
       </FormField>
 
       <FormField label="FOUNDED DATE *" :error="errors.foundedDate || serverErrors.foundedDate">

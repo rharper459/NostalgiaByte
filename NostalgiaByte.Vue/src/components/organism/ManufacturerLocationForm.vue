@@ -1,5 +1,6 @@
 <script setup>
 import { reactive, watch } from 'vue'
+import { dateInputValue } from '../../utils/dates'
 import PixelInput from '../atom/PixelInput.vue'
 import FormField from '../molecule/FormField.vue'
 import FormActions from '../molecule/FormActions.vue'
@@ -20,29 +21,29 @@ watch(() => props.modelValue, (value) => {
   Object.assign(form, value, {
     latitude: value.latitude == null ? '' : String(value.latitude),
     longitude: value.longitude == null ? '' : String(value.longitude),
-    validFromDate: value.validFromDate ? String(value.validFromDate).slice(0, 10) : '',
-    validToDate: value.validToDate ? String(value.validToDate).slice(0, 10) : '',
+    validFromDate: dateInputValue(value.validFromDate),
+    validToDate: dateInputValue(value.validToDate),
     description: value.description ?? '',
   })
 }, { immediate: true })
 
 function submitForm() {
   Object.keys(errors).forEach((key) => delete errors[key])
-  if (!Number.isInteger(Number(form.manufacturerID)) || Number(form.manufacturerID) < 1) errors.manufacturerID = 'SELECT A MANUFACTURER.'
+  if (!Number.isInteger(Number(form.manufacturerId)) || Number(form.manufacturerId) < 1) errors.manufacturerId = 'SELECT A MANUFACTURER.'
   if (!form.name?.trim() || form.name.trim().length > 200) errors.name = 'ENTER A NAME OF UP TO 200 CHARACTERS.'
   if (form.latitude === '' || !Number.isFinite(Number(form.latitude)) || Number(form.latitude) < -90 || Number(form.latitude) > 90) errors.latitude = 'LATITUDE MUST BE BETWEEN -90 AND 90.'
   if (form.longitude === '' || !Number.isFinite(Number(form.longitude)) || Number(form.longitude) < -180 || Number(form.longitude) > 180) errors.longitude = 'LONGITUDE MUST BE BETWEEN -180 AND 180.'
   if (form.description?.length > 2000) errors.description = 'DESCRIPTION MUST BE 2000 CHARACTERS OR LESS.'
   if (form.validFromDate && form.validToDate && form.validToDate < form.validFromDate) errors.validToDate = 'END DATE CANNOT BE BEFORE THE START DATE.'
   if (form.isPrimary && !form.validToDate && props.locations.some((location) =>
-    Number(location.manufacturerID) === Number(form.manufacturerID) &&
+    Number(location.manufacturerId) === Number(form.manufacturerId) &&
     Number(location.id) !== Number(props.modelValue.id) && location.isPrimary && !location.validToDate)) {
     errors.isPrimary = 'THIS MANUFACTURER ALREADY HAS A CURRENT PRIMARY LOCATION.'
   }
   if (Object.keys(errors).length) return
 
   emit('submit', {
-    manufacturerID: Number(form.manufacturerID),
+    manufacturerId: Number(form.manufacturerId),
     name: form.name.trim(),
     latitude: Number(form.latitude),
     longitude: Number(form.longitude),
@@ -57,8 +58,8 @@ function submitForm() {
 <template>
   <form class="resource-form" novalidate @submit.prevent="submitForm" @input="emit('clear-server-errors')" @change="emit('clear-server-errors')">
     <div class="resource-form__grid">
-      <FormField label="MANUFACTURER *" :error="errors.manufacturerID || serverErrors.manufacturerID">
-        <select v-model="form.manufacturerID" class="pixel-input" required>
+      <FormField label="MANUFACTURER *" :error="errors.manufacturerId || serverErrors.manufacturerId">
+        <select v-model="form.manufacturerId" class="pixel-input" required>
           <option value="" disabled>SELECT MANUFACTURER</option>
           <option v-for="manufacturer in manufacturers" :key="manufacturer.id" :value="manufacturer.id">{{ manufacturer.name }}</option>
         </select>
