@@ -742,6 +742,12 @@ input:focus-visible,
   font-weight: 400;
 }
 
+.management-table thead th.management-table__rank-heading {
+  width: 52px;
+  color: var(--neon-gold);
+  text-align: center;
+}
+
 .management-table tbody tr {
   background: var(--crt-row);
 }
@@ -765,6 +771,14 @@ input:focus-visible,
   font-family: var(--pixel);
   font-size: 10px;
   font-weight: 400;
+}
+
+.management-table td.management-table__rank {
+  width: 52px;
+  min-width: 52px;
+  border-left: 1px solid var(--neon-green-dim);
+  border-right: 1px solid rgba(45, 255, 100, 0.1);
+  text-align: center;
 }
 
 .management-table tbody td:last-child {

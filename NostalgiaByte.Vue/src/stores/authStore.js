@@ -22,7 +22,9 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     async loadCurrentUser() {
       try {
-        this.user = await getCurrentUser()
+        const user = await getCurrentUser()
+        await fetchCsrfToken()
+        this.user = user
       } catch (error) {
         if (error.response?.status === 401) {
           this.user = null
@@ -42,7 +44,6 @@ export const useAuthStore = defineStore('auth', {
       try {
         await fetchCsrfToken()
         await loginRequest(credentials)
-        await fetchCsrfToken()
         await this.loadCurrentUser()
       } catch (error) {
         this.error = error.response?.status === 401

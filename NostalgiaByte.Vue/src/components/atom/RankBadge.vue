@@ -12,8 +12,7 @@ const tier = computed(() => {
   if (props.rank === 1) return 'gold'
   if (props.rank === 2) return 'silver'
   if (props.rank === 3) return 'bronze'
-  if (props.rank % 2 === 0) return 'green'
-  return 'cyan'
+  return 'green'
 })
 </script>
 

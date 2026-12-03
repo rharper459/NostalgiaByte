@@ -10,11 +10,21 @@ const apiClient = axios.create({
 })
 
 let csrfToken = null
+let csrfTokenRequest = null
 
-export async function fetchCsrfToken() {
-  const response = await apiClient.get('/auth/csrf')
-  csrfToken = response.data.requestToken
-  return csrfToken
+export function fetchCsrfToken() {
+  if (!csrfTokenRequest) {
+    csrfTokenRequest = apiClient.get('/auth/csrf')
+      .then((response) => {
+        csrfToken = response.data.requestToken
+        return csrfToken
+      })
+      .finally(() => {
+        csrfTokenRequest = null
+      })
+  }
+
+  return csrfTokenRequest
 }
 
 apiClient.interceptors.request.use((config) => {

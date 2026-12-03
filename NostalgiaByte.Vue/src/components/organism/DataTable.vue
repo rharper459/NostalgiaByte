@@ -1,5 +1,6 @@
 <script setup>
 import { useSortableTable } from '../composables/useSortableTable'
+import RankBadge from '../atom/RankBadge.vue'
 
 const props = defineProps({
   items: { type: Array, required: true },
@@ -41,6 +42,7 @@ function handleRowKeydown(event, item) {
     <table :class="variant === 'leaderboard' ? 'leaderboard' : 'management-table'">
       <thead>
         <tr>
+          <th v-if="variant !== 'leaderboard'" class="management-table__rank-heading" scope="col">RANK</th>
           <th v-for="column in columns" :key="column.key" scope="col" :aria-sort="ariaSort(column.key)">
             <button v-if="column.sortable !== false" class="table-sort-button" type="button" :aria-label="column.sortLabel" @click="toggleSort(column.key)">
               {{ column.label }} <span aria-hidden="true">{{ sortIndicator(column.key) }}</span>
@@ -59,6 +61,9 @@ function handleRowKeydown(event, item) {
           @click="selectRow(item, $event)"
           @keydown="handleRowKeydown($event, item)"
         >
+          <td v-if="variant !== 'leaderboard'" class="management-table__rank">
+            <RankBadge :rank="rowIndex + 1" />
+          </td>
           <component
             :is="(column.rowHeader ?? index === 0) ? 'th' : 'td'"
             v-for="(column, index) in columns"
