@@ -81,8 +81,12 @@ export function useManufacturerLocations() {
     return manufacturers.value.find((manufacturer) => manufacturer.id === id)?.name ?? 'Unknown manufacturer'
   }
 
+  function manufacturerConsoleCount(id) {
+    return manufacturers.value.find((manufacturer) => manufacturer.id === id)?.totalConsolesCount ?? 0
+  }
+
   return {
-    items, manufacturers, loading, error, manufacturerName, fetchManufacturers,
+    items, manufacturers, loading, error, manufacturerName, manufacturerConsoleCount, fetchManufacturers,
     fetchManufacturerLocations, fetchManufacturerLocation, createManufacturerLocation,
     updateManufacturerLocation, deleteManufacturerLocation,
   }

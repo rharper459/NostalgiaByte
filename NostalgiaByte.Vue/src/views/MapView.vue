@@ -5,10 +5,11 @@ import PixelButton from '../components/atom/PixelButton.vue'
 import ManufacturerLocationMap from '../components/organism/ManufacturerLocationMap.vue'
 import { useManufacturerLocations } from '../components/composables/useManufacturerLocations'
 
-const { items, loading, error, manufacturerName, fetchManufacturerLocations } = useManufacturerLocations()
+const { items, loading, error, manufacturerName, manufacturerConsoleCount, fetchManufacturerLocations } = useManufacturerLocations()
 const locations = computed(() => items.value.map((location) => ({
   ...location,
   manufacturerName: manufacturerName(location.manufacturerID),
+  totalConsolesCount: manufacturerConsoleCount(location.manufacturerID),
 })))
 
 async function loadLocations() {

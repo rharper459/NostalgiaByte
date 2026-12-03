@@ -34,6 +34,8 @@ function updateMarkers() {
     content.className = 'location-popup'
     addText(content, 'strong', location.manufacturerName)
     addText(content, 'p', location.name)
+    const consoleCount = Number(location.totalConsolesCount)
+    addText(content, 'p', `CONSOLES: ${Number.isFinite(consoleCount) ? consoleCount : 0}`)
     if (location.isPrimary) addText(content, 'p', 'PRIMARY LOCATION')
     if (location.description) addText(content, 'p', location.description)
 
