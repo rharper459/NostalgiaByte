@@ -5,7 +5,7 @@ A small full-stack starter inspired by retro gaming consoles.
 ## Stack
 
 - `NostalgiaByte.API`: .NET 10 Web API with a DAL, DAO, EF Core 10, and SQL Server.
-- `NostalgiaByte.Vue`: Vue 3 SPA powered by Vite, Pinia, Vue Router, Axios, and Tailwind CSS 4.
+- `NostalgiaByte.Vue`: Vue 3 SPA powered by Vite, Pinia, Vue Router,and Axios.
 
 ## Local prerequisites
 
