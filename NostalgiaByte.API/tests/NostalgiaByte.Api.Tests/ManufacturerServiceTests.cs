@@ -28,6 +28,15 @@ public sealed class ManufacturerServiceTests
     }
 
     [Fact]
+    public async Task GetByIdAsync_MissingManufacturer_ThrowsNotFound()
+    {
+        var manufacturers = new Mock<IManufacturerRepository>();
+        var service = new ManufacturerService(manufacturers.Object, Mock.Of<IGameConsoleRepository>());
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.GetByIdAsync(42, default));
+    }
+
+    [Fact]
     public async Task CreateAsync_ValidRequest_TrimsNamesAndReturnsActiveManufacturer()
     {
         var manufacturers = new Mock<IManufacturerRepository>();
@@ -40,6 +49,9 @@ public sealed class ManufacturerServiceTests
         Assert.Equal("Japan", result.CountryofOrigin);
         Assert.True(result.IsActive);
         Assert.Equal(0, result.TotalConsolesCount);
+        manufacturers.Verify(repository => repository.CreateAsync(
+            It.Is<Manufacturer>(manufacturer => manufacturer.Name == "Maker" && manufacturer.CountryofOrigin == "Japan"),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -79,6 +91,25 @@ public sealed class ManufacturerServiceTests
         Assert.Equal("Maker", manufacturer.Name);
         Assert.Equal("Japan", manufacturer.CountryofOrigin);
         manufacturers.Verify(repository => repository.UpdateAsync(manufacturer, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_FoundedAfterConsoleRelease_ThrowsValidationWithoutSaving()
+    {
+        var founded = new DateTime(2000, 1, 1);
+        var manufacturer = new Manufacturer { Id = 1, Name = "Original", CountryofOrigin = "Japan" };
+        var manufacturers = new Mock<IManufacturerRepository>();
+        manufacturers.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(manufacturer);
+        var consoles = new Mock<IGameConsoleRepository>();
+        consoles.Setup(repository => repository.HasReleaseBeforeAsync(1, founded, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var service = new ManufacturerService(manufacturers.Object, consoles.Object);
+
+        var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.UpdateAsync(
+            1, new ManufacturerDetails("Changed", "Japan", founded, null), default));
+
+        Assert.Equal("FoundedDate", exception.Field);
+        Assert.Equal("Original", manufacturer.Name);
+        manufacturers.Verify(repository => repository.UpdateAsync(It.IsAny<Manufacturer>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

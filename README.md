@@ -127,10 +127,16 @@ From `NostalgiaByte.API`, run:
 dotnet test tests/NostalgiaByte.Api.Tests/NostalgiaByte.Api.Tests.csproj
 ```
 
-The tests use xUnit and Moq. Service tests use mocked repositories, request validation tests exercise data annotations, and error-pipeline tests use a temporary loopback HTTP server; none requires a database. They do not verify SQL Server constraints. To run one test class, add `--filter FullyQualifiedName~GameConsoleServiceTests`. If a running API locks Debug outputs on Windows, add `-c Release` to the test command.
+The tests use xUnit and Moq and are organized under `tests/NostalgiaByte.Api.Tests` by boundary:
 
-When adding unit tests, name them for the method, scenario, and expected result, and keep each test focused on one behavior. Cover valid values, invalid values, and relevant boundaries; use theories for related cases. Assert observable results or meaningful interactions, and keep tests independent of the database, network, and system clock. Data annotations and domain services have separate responsibilities, so test each at its own boundary. Database constraints, full endpoint behavior, and authorization require separate integration tests rather than mocked unit tests. See [Microsoft's unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices).
+- `Application`: service behavior, business validation, and dependency composition.
+- `Api`: request validation, controller mapping, exception handling, and HTTP error/antiforgery pipeline.
+- `Data`: EF model configuration; this does not execute SQL or verify database constraints.
+
+Service tests use mocked repositories, and error-pipeline tests use a temporary loopback HTTP server; none requires a database. To run one test class, add `--filter FullyQualifiedName~GameConsoleServiceTests`. If a running API locks Debug outputs on Windows, add `-c Release` to the test command.
+
+When adding unit tests, place them with the boundary they exercise, name them for the method, scenario, and expected result, and keep each test focused on one behavior. Separate setup, the operation, and its checks with `// Arrange`, `// Act`, and `// Assert` comments; use `// Act and Assert` when asserting an exception invokes the operation. Extract small setup helpers when they make scenarios clearer, and keep mocks and state isolated between tests. Cover the intended result, relevant failures and boundaries; verify rejected writes are not persisted. Use theories for related cases, assert observable results or meaningful interactions, and keep unit tests independent of the database, network, and system clock. Data annotations and domain services have separate responsibilities, so test each at its own boundary. The loopback pipeline tests exercise middleware with probe endpoints, not the complete application. Database constraints, full endpoint behavior, authentication and authorization require separate integration tests rather than mocked unit tests. See [Microsoft's unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices).
 
 ## Run Vue tests
 
-From `NostalgiaByte.Vue`, run `npm test` for the shared API error parser tests.
+From `NostalgiaByte.Vue`, run `npm test` for the shared API error parser tests. Name tests for the function, scenario, and expected result, with separate cases for successful parsing and failures. The current suite does not exercise Vue components or browser workflows.

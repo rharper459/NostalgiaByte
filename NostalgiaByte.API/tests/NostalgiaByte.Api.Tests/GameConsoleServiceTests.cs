@@ -1,8 +1,6 @@
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using NostalgiaByte.Application.Exceptions;
 using NostalgiaByte.Application.Services;
-using NostalgiaByte.DAL.Data;
 using NostalgiaByte.Application.Models;
 using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAO;
@@ -12,20 +10,6 @@ namespace NostalgiaByte.Api.Tests;
 
 public sealed class GameConsoleServiceTests
 {
-    [Fact]
-    public void ConsoleNameIndex_IsUniqueOnlyForActiveRecords()
-    {
-        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer("Server=localhost;Database=ModelOnly;Integrated Security=true;TrustServerCertificate=true")
-            .Options;
-        using var context = new ApplicationDbContext(options);
-        var index = context.Model.FindEntityType(typeof(GameConsole))!.GetIndexes()
-            .Single(candidate => candidate.Properties.Count == 1 && candidate.Properties[0].Name == nameof(GameConsole.Name));
-
-        Assert.True(index.IsUnique);
-        Assert.Equal("[DeletedAtUtc] IS NULL", index.GetFilter());
-    }
-
     [Theory]
     [InlineData(null, null)]
     [InlineData("", null)]
@@ -63,6 +47,23 @@ public sealed class GameConsoleServiceTests
         var service = new GameConsoleService(consoles.Object, Mock.Of<IManufacturerRepository>());
 
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.GetByIdAsync(42, default));
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_ExistingConsole_ReturnsMappedDetails()
+    {
+        var released = new DateTime(1980, 1, 1);
+        var consoles = new Mock<IGameConsoleRepository>();
+        consoles.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GameConsole { Id = 1, Name = "Console", ManufacturerID = 2, ReleaseDate = released });
+        var service = new GameConsoleService(consoles.Object, Mock.Of<IManufacturerRepository>());
+
+        var result = await service.GetByIdAsync(1, default);
+
+        Assert.Equal(1, result.Id);
+        Assert.Equal("Console", result.Name);
+        Assert.Equal(2, result.ManufacturerID);
+        Assert.Equal(released, result.ReleaseDate);
     }
 
     [Fact]
@@ -111,17 +112,25 @@ public sealed class GameConsoleServiceTests
         consoles.Verify(repository => repository.UpdateAsync(It.IsAny<GameConsole>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task DeleteAsync_RepositoryOutcome_ReportsWhetherConsoleExists(bool deleted)
+    [Fact]
+    public async Task DeleteAsync_ExistingConsole_DeletesConsole()
     {
         var consoles = new Mock<IGameConsoleRepository>();
-        consoles.Setup(repository => repository.DeleteAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(deleted);
+        consoles.Setup(repository => repository.DeleteAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var service = new GameConsoleService(consoles.Object, Mock.Of<IManufacturerRepository>());
 
-        var exception = await Record.ExceptionAsync(() => service.DeleteAsync(42, default));
+        await service.DeleteAsync(42, default);
 
-        Assert.Equal(deleted ? null : typeof(ResourceNotFoundException), exception?.GetType());
+        consoles.Verify(repository => repository.DeleteAsync(42, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_MissingConsole_ThrowsNotFound()
+    {
+        var consoles = new Mock<IGameConsoleRepository>();
+        consoles.Setup(repository => repository.DeleteAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        var service = new GameConsoleService(consoles.Object, Mock.Of<IManufacturerRepository>());
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.DeleteAsync(42, default));
     }
 }

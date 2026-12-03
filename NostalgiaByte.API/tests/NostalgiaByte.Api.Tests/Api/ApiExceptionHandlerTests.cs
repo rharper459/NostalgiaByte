@@ -18,10 +18,13 @@ public sealed class ApiExceptionHandlerTests
     [InlineData(PersistenceConflict.PrimaryLocation, "primary_location_exists", "IsPrimary")]
     public async Task Handle_KnownPersistenceConflict_ReturnsFieldConflict(PersistenceConflict conflict, string code, string field)
     {
+        // Arrange: Initializes objects and sets the value of the data that is passed to the method under test.
         var (context, handler, captured) = CreateHandler();
 
+        // Act: Invokes the method under test with the arranged parameters.
         var handled = await handler.TryHandleAsync(context, new PersistenceConflictException(conflict, new Exception("database details")), default);
 
+        // Assert: Verifies that the action of the method under test behaves as expected.
         Assert.True(handled);
         Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode);
         var problem = Assert.IsType<ValidationProblemDetails>(captured());
@@ -33,10 +36,13 @@ public sealed class ApiExceptionHandlerTests
     [Fact]
     public async Task Handle_ValidationError_ReturnsFieldDetails()
     {
+        // Arrange
         var (context, handler, captured) = CreateHandler();
 
+        // Act
         await handler.TryHandleAsync(context, new DomainValidationException("Name", "Name is required."), default);
 
+        // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
         Assert.Equal("Name is required.", Assert.IsType<ValidationProblemDetails>(captured()).Errors["Name"][0]);
     }
@@ -44,10 +50,13 @@ public sealed class ApiExceptionHandlerTests
     [Fact]
     public async Task Handle_MissingRecord_ReturnsNotFound()
     {
+        // Arrange
         var (context, handler, captured) = CreateHandler();
 
+        // Act
         await handler.TryHandleAsync(context, new ResourceNotFoundException("Record not found."), default);
 
+        // Assert
         Assert.Equal(StatusCodes.Status404NotFound, context.Response.StatusCode);
         Assert.Equal("Record not found.", captured().Detail);
     }
@@ -55,10 +64,13 @@ public sealed class ApiExceptionHandlerTests
     [Fact]
     public async Task Handle_UnexpectedError_DoesNotExposeExceptionDetails()
     {
+        // Arrange
         var (context, handler, captured) = CreateHandler();
 
+        // Act
         await handler.TryHandleAsync(context, new KeyNotFoundException("private details"), default);
 
+        // Assert
         Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
         Assert.Null(captured().Detail);
         Assert.Equal(context.TraceIdentifier, captured().Extensions["traceId"]);
@@ -67,6 +79,7 @@ public sealed class ApiExceptionHandlerTests
     [Fact]
     public async Task Handle_UnsupportedAcceptHeader_WritesValidationProblemFallback()
     {
+        // Arrange
         var context = new DefaultHttpContext();
         context.Response.Body = new MemoryStream();
         var service = new Mock<IProblemDetailsService>();
@@ -74,8 +87,11 @@ public sealed class ApiExceptionHandlerTests
             .Returns(new ValueTask<bool>(false));
         var handler = new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance, service.Object);
 
-        Assert.True(await handler.TryHandleAsync(context, new DomainValidationException("Name", "Name is required."), default));
+        // Act
+        var handled = await handler.TryHandleAsync(context, new DomainValidationException("Name", "Name is required."), default);
 
+        // Assert
+        Assert.True(handled);
         context.Response.Body.Position = 0;
         using var document = await JsonDocument.ParseAsync(context.Response.Body);
         Assert.Equal("application/problem+json", context.Response.ContentType);

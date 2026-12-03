@@ -82,18 +82,52 @@ public sealed class ManufacturerLocationServiceTests
         locations.Verify(repository => repository.UpdateAsync(location, It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task DeleteAsync_RepositoryOutcome_ReportsWhetherLocationExists(bool deleted)
+    [Fact]
+    public async Task DeleteAsync_ExistingLocation_DeletesLocation()
     {
         var locations = new Mock<IManufacturerLocationRepository>();
-        locations.Setup(repository => repository.DeleteAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(deleted);
+        locations.Setup(repository => repository.DeleteAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
 
-        var exception = await Record.ExceptionAsync(() => service.DeleteAsync(42, default));
+        await service.DeleteAsync(42, default);
 
-        Assert.Equal(deleted ? null : typeof(ResourceNotFoundException), exception?.GetType());
+        locations.Verify(repository => repository.DeleteAsync(42, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_MissingLocation_ThrowsNotFound()
+    {
+        var locations = new Mock<IManufacturerLocationRepository>();
+        locations.Setup(repository => repository.DeleteAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.DeleteAsync(42, default));
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_MissingLocation_ThrowsNotFound()
+    {
+        var locations = new Mock<IManufacturerLocationRepository>();
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.GetByIdAsync(42, default));
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_ExistingLocation_ReturnsMappedDetails()
+    {
+        var locations = new Mock<IManufacturerLocationRepository>();
+        locations.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ManufacturerLocation { Id = 1, ManufacturerID = 1, Name = "Office", Latitude = 51, Longitude = -1 });
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+
+        var result = await service.GetByIdAsync(1, default);
+
+        Assert.Equal(1, result.Id);
+        Assert.Equal(1, result.ManufacturerID);
+        Assert.Equal("Office", result.Name);
+        Assert.Equal(51m, result.Latitude);
+        Assert.Equal(-1m, result.Longitude);
     }
 
     [Theory]
