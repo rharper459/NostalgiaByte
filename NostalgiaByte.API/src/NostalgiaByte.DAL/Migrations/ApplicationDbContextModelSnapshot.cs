@@ -283,7 +283,8 @@ namespace NostalgiaByte.DAL.Migrations
                     b.HasIndex("ManufacturerID");
 
                     b.HasIndex("Name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[DeletedAtUtc] IS NULL");
 
                     b.ToTable("GameConsoles", (string)null);
                 });

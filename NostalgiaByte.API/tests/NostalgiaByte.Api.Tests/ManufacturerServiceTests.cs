@@ -1,5 +1,6 @@
 using Moq;
 using NostalgiaByte.Api.Contracts.Manufacturer;
+using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.Api.Services;
 using NostalgiaByte.DAL.ReadModels;
 using NostalgiaByte.DAL.Repositories;

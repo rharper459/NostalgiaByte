@@ -29,6 +29,7 @@ internal sealed class GameConsoleConfiguration : IEntityTypeConfiguration<GameCo
         builder.HasIndex(console => console.ManufacturerID);
 
         builder.HasIndex(console => console.Name)
+            .HasFilter("[DeletedAtUtc] IS NULL")
             .IsUnique();
     }
 }

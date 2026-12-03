@@ -1,3 +1,5 @@
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using NostalgiaByte.Api.Contracts.GameConsole;
 using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.DAL.Repositories;
@@ -40,7 +42,14 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
             DiscontinuedDate = request.DiscontinuedDate
         };
 
-        await repository.CreateAsync(console, cancellationToken);
+        try
+        {
+            await repository.CreateAsync(console, cancellationToken);
+        }
+        catch (DbUpdateException exception) when (IsNameConflict(exception))
+        {
+            throw NameConflict();
+        }
         return ToResponse(console);
     }
 
@@ -62,7 +71,14 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         console.DiscontinuedDate = request.DiscontinuedDate;
         console.UpdatedAtUtc = DateTime.UtcNow;
 
-        await repository.UpdateAsync(console, cancellationToken);
+        try
+        {
+            await repository.UpdateAsync(console, cancellationToken);
+        }
+        catch (DbUpdateException exception) when (IsNameConflict(exception))
+        {
+            throw NameConflict();
+        }
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
@@ -82,6 +98,18 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
             throw new DomainValidationException("ReleaseDate", "Release date cannot be before the manufacturer was founded.");
         if (discontinuedDate.HasValue && discontinuedDate.Value.Date < releaseDate.Date)
             throw new DomainValidationException("DiscontinuedDate", "Discontinuation date cannot be before the release date.");
+    }
+
+    private static bool IsNameConflict(DbUpdateException exception)
+    {
+        return exception.InnerException is SqlException sqlException &&
+            (sqlException.Number == 2601 || sqlException.Number == 2627) &&
+            sqlException.Message.Contains("IX_GameConsoles_Name", StringComparison.Ordinal);
+    }
+
+    private static DomainValidationException NameConflict()
+    {
+        return new DomainValidationException("Name", "An active console with this name already exists.");
     }
 
     private static string? NormalizeDescription(string? description)

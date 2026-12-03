@@ -1,6 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using NostalgiaByte.Api.Contracts.GameConsole;
 using NostalgiaByte.Api.Services;
+using NostalgiaByte.DAL.Data;
 using NostalgiaByte.DAL.ReadModels;
 using NostalgiaByte.DAL.Repositories;
 using NostalgiaByte.DAO;
@@ -9,6 +11,20 @@ namespace NostalgiaByte.Api.Tests;
 
 public sealed class GameConsoleServiceTests
 {
+    [Fact]
+    public void ConsoleNameIndex_IsUniqueOnlyForActiveRecords()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlServer("Server=localhost;Database=ModelOnly;Integrated Security=true;TrustServerCertificate=true")
+            .Options;
+        using var context = new ApplicationDbContext(options);
+        var index = context.Model.FindEntityType(typeof(GameConsole))!.GetIndexes()
+            .Single(candidate => candidate.Properties.Count == 1 && candidate.Properties[0].Name == nameof(GameConsole.Name));
+
+        Assert.True(index.IsUnique);
+        Assert.Equal("[DeletedAtUtc] IS NULL", index.GetFilter());
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData("", null)]
