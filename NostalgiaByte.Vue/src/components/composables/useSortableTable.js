@@ -18,7 +18,7 @@ export function useSortableTable(items, columns, defaultSort) {
   const sortDirection = ref(defaultSort.direction)
 
   const sortedItems = computed(() => {
-    const column = columns[sortKey.value]
+    const column = toValue(columns)[sortKey.value]
     if (!column) return toValue(items)
 
     return [...toValue(items)].sort((left, right) => {

@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
 import SearchBar from '../components/molecule/SearchBar.vue'
-import ConsoleTable from '../components/organism/ConsoleTable.vue'
+import DataTable from '../components/organism/DataTable.vue'
+import RankBadge from '../components/atom/RankBadge.vue'
 import { useGameConsoles } from '../components/composables/useGameConsoles'
 
 const {
@@ -16,6 +17,18 @@ const {
   fetchManufacturers,
 } = useGameConsoles()
 const searchTerm = ref('')
+const columns = [
+  { key: 'rank', label: 'RNK', sortable: false, rowHeader: false, cellClass: 'leaderboard-rank' },
+  { key: 'name', label: 'CONSOLE', sortLabel: 'Sort by console name', rowHeader: true, value: (item) => item.name },
+  { key: 'manufacturer', label: 'MAKER', sortLabel: 'Sort by manufacturer', cellClass: 'leaderboard-maker', value: (item) => item.manufacturer },
+  { key: 'releaseYear', label: 'YEAR', sortLabel: 'Sort by release year', cellClass: 'leaderboard-year', value: (item) => item.releaseYear, sortValue: (item) => item.releaseYear === '----' ? null : Number(item.releaseYear) },
+  { key: 'unitsSold', label: 'UNITS SOLD', sortLabel: 'Sort by units sold', cellClass: 'leaderboard-units', value: (item) => new Intl.NumberFormat('en-GB').format(item.unitsSold ?? 0), sortValue: (item) => Number(item.unitsSold) || 0 },
+  { key: 'description', label: 'NOTES', sortLabel: 'Sort by notes', cellClass: 'leaderboard-notes', value: (item) => item.description || '---', sortValue: (item) => item.description },
+]
+
+function rowTier(item, index) {
+  return index < 3 ? `is-rank-${index + 1}` : 'is-rank-other'
+}
 
 function releaseYear(value) {
   const date = new Date(value)
@@ -62,6 +75,7 @@ onMounted(loadCatalog)
 <template>
   <div class="screen-frame catalog-screen">
     <ArcadeHeading
+      label="HI-SCORES"
       title="HIGH SCORES"
       tone="green"
       description="CONSOLE CATALOG LEADERBOARD"
@@ -83,7 +97,10 @@ onMounted(loadCatalog)
       <p>{{ error }}</p>
     </div>
 
-    <ConsoleTable v-else-if="filteredConsoles.length" :consoles="filteredConsoles" />
+    <DataTable v-else-if="filteredConsoles.length" :items="filteredConsoles" :columns="columns"
+      :default-sort="{ key: 'unitsSold', direction: 'desc' }" label="Console catalog table" variant="leaderboard" :row-class="rowTier">
+      <template #cell-rank="{ index }"><RankBadge :rank="index + 1" /></template>
+    </DataTable>
 
     <div v-else class="empty-panel">
       <strong>{{ searchTerm ? 'NO MATCHING RECORDS' : 'NO RECORDS FOUND' }}</strong>

@@ -4,7 +4,8 @@ import { useRouter } from 'vue-router'
 import Swal from 'sweetalert2'
 import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
 import PixelButton from '../components/atom/PixelButton.vue'
-import ManufacturerTable from '../components/organism/ManufacturerTable.vue'
+import DataTable from '../components/organism/DataTable.vue'
+import DisabledActionTooltip from '../components/molecule/DisabledActionTooltip.vue'
 import SearchBar from '../components/molecule/SearchBar.vue'
 import { useAuthStore } from '../stores/authStore'
 import { useManufacturers } from '../components/composables/useManufacturers'
@@ -20,6 +21,13 @@ const authStore = useAuthStore()
 const router = useRouter()
 const searchTerm = ref('')
 const isEditor = computed(() => authStore.hasRole('Editor'))
+const columns = [
+  { key: 'name', label: 'MANUFACTURER', sortLabel: 'Sort by manufacturer name', value: (item) => item.name, sortValue: (item) => item.name },
+  { key: 'country', label: 'ORIGIN', sortLabel: 'Sort by country of origin', value: (item) => item.countryofOrigin, sortValue: (item) => item.countryofOrigin },
+  { key: 'foundedDate', label: 'FOUNDED', sortLabel: 'Sort by founded year', value: (item) => { const date = new Date(item.foundedDate); return Number.isNaN(date.getTime()) ? '----' : date.getUTCFullYear() }, sortValue: (item) => item.foundedDate ? new Date(item.foundedDate).getTime() : null },
+  { key: 'consoleCount', label: 'CONSOLES', sortLabel: 'Sort by console count', value: (item) => new Intl.NumberFormat('en-GB').format(item.totalConsolesCount ?? 0), sortValue: (item) => Number(item.totalConsolesCount) || 0 },
+  { key: 'status', label: 'STATUS', sortLabel: 'Sort by status', sortValue: (item) => item.isActive ? 'active' : 'inactive' },
+]
 
 const filteredManufacturers = computed(() => {
   const query = searchTerm.value.trim().toLowerCase()
@@ -91,7 +99,7 @@ onMounted(() => {
 <template>
   <div class="screen-frame management-screen">
     <ArcadeHeading
-      label="PUBLIC ARCHIVE"
+      label="HI-SCORES"
       title="MANUFACTURERS"
       tone="green"
       description="Browse the companies behind the hardware archive."
@@ -117,15 +125,28 @@ onMounted(() => {
       <p>{{ error }}</p>
     </div>
 
-    <ManufacturerTable
+    <DataTable
       v-else-if="filteredManufacturers.length"
-      :manufacturers="filteredManufacturers"
+      :items="filteredManufacturers"
+      :columns="columns"
+      :default-sort="{ key: 'name', direction: 'asc' }"
+      label="Manufacturer records"
       :busy="loading"
-      :can-edit="isEditor"
-      :can-delete="isEditor"
-      @edit="editRecord"
-      @delete="deleteRecord"
-    />
+      :interactive="isEditor"
+      :show-actions="isEditor"
+      @select="editRecord"
+    >
+      <template #cell-status="{ item }">
+        <span :class="item.isActive ? 'status-chip' : 'status-chip status-chip--muted'">{{ item.isActive ? 'ACTIVE' : 'INACTIVE' }}</span>
+      </template>
+      <template #actions="{ item }">
+        <PixelButton variant="secondary" :disabled="loading" @click.stop="editRecord(item)">EDIT</PixelButton>
+        <DisabledActionTooltip v-if="Number(item.totalConsolesCount) > 0" :id="`manufacturer-delete-help-${item.id}`" message="DELETE DISABLED. REMOVE OR REASSIGN THIS MANUFACTURER'S CONSOLES FIRST.">
+          <PixelButton variant="secondary" class="pixel-btn--danger" disabled>DELETE</PixelButton>
+        </DisabledActionTooltip>
+        <PixelButton v-else variant="secondary" class="pixel-btn--danger" :disabled="loading" @click.stop="deleteRecord(item)">DELETE</PixelButton>
+      </template>
+    </DataTable>
 
     <div v-else class="empty-panel">
       <strong>{{ searchTerm ? 'NO MATCHING RECORDS' : 'NO MANUFACTURERS FOUND' }}</strong>

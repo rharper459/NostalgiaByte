@@ -1,6 +1,7 @@
 <script setup>
 import { reactive, watch } from 'vue'
-import PixelButton from '../atom/PixelButton.vue'
+import FormField from '../molecule/FormField.vue'
+import FormActions from '../molecule/FormActions.vue'
 
 const props = defineProps({
   modelValue: {
@@ -94,61 +95,40 @@ function submitForm() {
 <template>
   <form class="resource-form" @submit.prevent="submitForm">
     <div class="resource-form__grid">
-      <label class="resource-form__field resource-form__field--wide">
-        <span>CONSOLE NAME *</span>
+      <FormField label="CONSOLE NAME *" :error="errors.name" wide>
         <input v-model="form.name" class="pixel-input" maxlength="100" required>
-        <small v-if="errors.name" class="field-error">{{ errors.name }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>MANUFACTURER *</span>
+      <FormField label="MANUFACTURER *" :error="errors.manufacturerID">
         <select v-model="form.manufacturerID" class="pixel-input" required>
           <option value="" disabled>SELECT MAKER</option>
           <option v-for="manufacturer in manufacturers" :key="manufacturer.id" :value="manufacturer.id">
             {{ manufacturer.name }}
           </option>
         </select>
-        <small v-if="errors.manufacturerID" class="field-error">{{ errors.manufacturerID }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>RELEASE DATE *</span>
+      <FormField label="RELEASE DATE *" :error="errors.releaseDate">
         <input v-model="form.releaseDate" class="pixel-input" type="date" required>
-        <small v-if="errors.releaseDate" class="field-error">{{ errors.releaseDate }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>CONSOLE GENERATION *</span>
+      <FormField label="CONSOLE GENERATION *" :error="errors.consoleGeneration">
         <input v-model.number="form.consoleGeneration" class="pixel-input" type="number" min="1" required>
-        <small v-if="errors.consoleGeneration" class="field-error">{{ errors.consoleGeneration }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>UNITS SOLD *</span>
+      <FormField label="UNITS SOLD *" :error="errors.unitsSold">
         <input v-model.number="form.unitsSold" class="pixel-input" type="number" min="0" required>
-        <small v-if="errors.unitsSold" class="field-error">{{ errors.unitsSold }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>DISCONTINUED DATE</span>
+      <FormField label="DISCONTINUED DATE" :error="errors.discontinuedDate">
         <input v-model="form.discontinuedDate" class="pixel-input" type="date">
-        <small v-if="errors.discontinuedDate" class="field-error">{{ errors.discontinuedDate }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field resource-form__field--wide">
-        <span>DESCRIPTION</span>
+      <FormField label="DESCRIPTION" :error="errors.description" wide>
         <textarea v-model="form.description" class="pixel-input pixel-textarea" maxlength="1000" rows="5" />
-        <small v-if="errors.description" class="field-error">{{ errors.description }}</small>
-      </label>
+      </FormField>
     </div>
 
-    <div class="resource-form__actions">
-      <PixelButton type="submit" variant="primary" :disabled="loading">
-        {{ loading ? 'SAVING...' : mode === 'edit' ? 'UPDATE RECORD' : 'ADD RECORD' }}
-      </PixelButton>
-      <PixelButton type="button" variant="secondary" :disabled="loading" @click="emit('cancel')">
-        CANCEL
-      </PixelButton>
-    </div>
+    <FormActions :loading="loading" :mode="mode" @cancel="emit('cancel')" />
   </form>
 </template>

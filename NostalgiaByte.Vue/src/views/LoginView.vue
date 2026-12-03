@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
 import PixelButton from '../components/atom/PixelButton.vue'
 import PixelInput from '../components/atom/PixelInput.vue'
+import FormField from '../components/molecule/FormField.vue'
 import { useAuthStore } from '../stores/authStore'
 
 const authStore = useAuthStore()
@@ -43,25 +44,23 @@ async function submit() {
     />
 
     <form class="resource-form login-form" @submit.prevent="submit">
-      <label class="resource-form__field">
-        <span>EMAIL</span>
+      <FormField label="EMAIL">
         <PixelInput
           id="login-email"
           v-model="email"
           type="email"
           placeholder="EDITOR@EXAMPLE.COM"
         />
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>PASSWORD</span>
+      <FormField label="PASSWORD">
         <PixelInput
           id="login-password"
           v-model="password"
           type="password"
           placeholder="********"
         />
-      </label>
+      </FormField>
 
       <div v-if="validationError || authStore.error" class="form-error" role="alert">
         {{ validationError || authStore.error }}

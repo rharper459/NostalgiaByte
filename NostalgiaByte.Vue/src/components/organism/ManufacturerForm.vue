@@ -1,6 +1,7 @@
 <script setup>
 import { reactive, watch } from 'vue'
-import PixelButton from '../atom/PixelButton.vue'
+import FormField from '../molecule/FormField.vue'
+import FormActions from '../molecule/FormActions.vue'
 
 const props = defineProps({
   modelValue: {
@@ -80,38 +81,23 @@ function submitForm() {
 <template>
   <form class="resource-form" @submit.prevent="submitForm">
     <div class="resource-form__grid">
-      <label class="resource-form__field">
-        <span>MANUFACTURER NAME *</span>
+      <FormField label="MANUFACTURER NAME *" :error="errors.name">
         <input v-model="form.name" class="pixel-input" maxlength="100" required>
-        <small v-if="errors.name" class="field-error">{{ errors.name }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>COUNTRY OF ORIGIN *</span>
+      <FormField label="COUNTRY OF ORIGIN *" :error="errors.countryofOrigin">
         <input v-model="form.countryofOrigin" class="pixel-input" maxlength="100" required>
-        <small v-if="errors.countryofOrigin" class="field-error">{{ errors.countryofOrigin }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>FOUNDED DATE *</span>
+      <FormField label="FOUNDED DATE *" :error="errors.foundedDate">
         <input v-model="form.foundedDate" class="pixel-input" type="date" required>
-        <small v-if="errors.foundedDate" class="field-error">{{ errors.foundedDate }}</small>
-      </label>
+      </FormField>
 
-      <label class="resource-form__field">
-        <span>NO LONGER ACTIVE DATE</span>
+      <FormField label="NO LONGER ACTIVE DATE" :error="errors.noLongerActiveDate">
         <input v-model="form.noLongerActiveDate" class="pixel-input" type="date">
-        <small v-if="errors.noLongerActiveDate" class="field-error">{{ errors.noLongerActiveDate }}</small>
-      </label>
+      </FormField>
     </div>
 
-    <div class="resource-form__actions">
-      <PixelButton type="submit" variant="primary" :disabled="loading">
-        {{ loading ? 'SAVING...' : mode === 'edit' ? 'UPDATE RECORD' : 'ADD RECORD' }}
-      </PixelButton>
-      <PixelButton type="button" variant="secondary" :disabled="loading" @click="emit('cancel')">
-        CANCEL
-      </PixelButton>
-    </div>
+    <FormActions :loading="loading" :mode="mode" @cancel="emit('cancel')" />
   </form>
 </template>

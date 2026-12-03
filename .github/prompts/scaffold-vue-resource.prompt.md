@@ -7,6 +7,7 @@ tools: [vscode, execute, read, agent, edit, search, web, browser, vscode.mermaid
 # Scaffold Vue Resource Module
 
 Scaffold a complete, wired-up front-end module for a resource that already has API endpoints in the .NET backend.
+Follow the `atomic-design` skill and inspect existing shared components before introducing new ones.
 
 ## Inputs needed
 
@@ -47,7 +48,8 @@ Do not create a Pinia store for an ordinary CRUD resource unless its state must 
 ### 3. List view (`src/views/{Resource}ListView.vue`)
 
 - `<script setup>` with Composition API
-- Uses the existing table organism or creates one under `src/components/organism/`
+- Uses `src/components/organism/DataTable.vue` directly, defining the resource's columns, display/sort accessors, and default sort in the view. Provide its accessible label and use scoped cell and actions slots for resource-specific content.
+- Configure row selection, busy state, row keys, and action visibility using the table's existing props and events. Extend the shared table for a generally reusable missing capability instead of creating a resource-specific table wrapper.
 - Creates the resource composable and fetches data on `onMounted`
 - Shows a loading state while the composable loading ref is true
 - Shows an error message if the composable error ref is set
@@ -63,7 +65,7 @@ Single view that handles both create (no route param) and edit (`:id` route para
 - Detects mode via `const isEdit = computed(() => !!route.params.id)`
 - On edit mode: fetches the record via the composable and pre-populates form
 - Form validation follows the existing project convention and matches the backend field rules
-- Each field uses the appropriate atom component (`Input`, `Select`, etc.)
+- Compose existing shared controls, including `FormField`, `FormActions`, `PixelInput`, and `PixelButton` where appropriate. Keep resource-specific validation and submission behavior in the form or view rather than duplicating common field and action markup.
 - Submit calls `create{Resource}` or `update{Resource}` from the composable based on mode
 - On success: navigate back to the list view with `router.push`
 - On error: surface via SweetAlert2
@@ -81,5 +83,7 @@ Check `src/views/HomeView.vue` and `src/components/organism/ArcadeMarquee.vue` f
 - Confirm `withCredentials` is not set manually — it is already on the shared instance.
 - Confirm guarded routes use metadata actually enforced by the router and that backend policies remain authoritative.
 - Confirm `loading` and `error` states are handled in both views.
+- Check that existing reusable components are used directly where suitable and that shared-component changes preserve existing consumers.
+- Exercise relevant list and form states, sorting, permissions, keyboard interaction, and desktop/mobile layouts.
 - Run the project-provided lint command when available, then run the production build.
 - Check for unused imports, unnecessary Pinia resource stores, and Options API code.

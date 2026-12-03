@@ -20,7 +20,7 @@ onMounted(loadLocations)
 
 <template>
   <div class="screen-frame management-screen">
-    <ArcadeHeading label="PUBLIC ARCHIVE" title="WORLD MAP" tone="green" />
+    <ArcadeHeading label="MANUFACTURER LOCATIONS" title="WORLD MAP" tone="green" />
     <div class="management-toolbar"><PixelButton to="/locations" variant="secondary">VIEW LOCATIONS</PixelButton></div>
     <div v-if="loading" class="empty-panel" role="status"><strong>LOADING LOCATIONS...</strong></div>
     <div v-else-if="error" class="error-panel" role="alert"><strong>LOCATION ERROR</strong><p>{{ error }}</p><PixelButton variant="secondary" @click="loadLocations">RETRY</PixelButton></div>

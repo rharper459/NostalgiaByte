@@ -1,7 +1,8 @@
 <script setup>
 import { reactive, watch } from 'vue'
-import PixelButton from '../atom/PixelButton.vue'
 import PixelInput from '../atom/PixelInput.vue'
+import FormField from '../molecule/FormField.vue'
+import FormActions from '../molecule/FormActions.vue'
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
@@ -55,52 +56,34 @@ function submitForm() {
 <template>
   <form class="resource-form" @submit.prevent="submitForm">
     <div class="resource-form__grid">
-      <label class="resource-form__field">
-        <span>MANUFACTURER *</span>
+      <FormField label="MANUFACTURER *" :error="errors.manufacturerID">
         <select v-model="form.manufacturerID" class="pixel-input" required>
           <option value="" disabled>SELECT MANUFACTURER</option>
           <option v-for="manufacturer in manufacturers" :key="manufacturer.id" :value="manufacturer.id">{{ manufacturer.name }}</option>
         </select>
-        <small v-if="errors.manufacturerID" class="field-error">{{ errors.manufacturerID }}</small>
-      </label>
-      <label class="resource-form__field">
-        <span>LOCATION NAME *</span>
+      </FormField>
+      <FormField label="LOCATION NAME *" :error="errors.name">
         <PixelInput id="location-name" v-model="form.name" maxlength="200" required />
-        <small v-if="errors.name" class="field-error">{{ errors.name }}</small>
-      </label>
-      <label class="resource-form__field">
-        <span>LATITUDE *</span>
+      </FormField>
+      <FormField label="LATITUDE *" :error="errors.latitude">
         <PixelInput id="location-latitude" v-model="form.latitude" type="number" min="-90" max="90" step="any" required />
-        <small v-if="errors.latitude" class="field-error">{{ errors.latitude }}</small>
-      </label>
-      <label class="resource-form__field">
-        <span>LONGITUDE *</span>
+      </FormField>
+      <FormField label="LONGITUDE *" :error="errors.longitude">
         <PixelInput id="location-longitude" v-model="form.longitude" type="number" min="-180" max="180" step="any" required />
-        <small v-if="errors.longitude" class="field-error">{{ errors.longitude }}</small>
-      </label>
-      <label class="resource-form__field">
-        <span>VALID FROM</span>
+      </FormField>
+      <FormField label="VALID FROM">
         <PixelInput id="location-valid-from" v-model="form.validFromDate" type="date" />
-      </label>
-      <label class="resource-form__field">
-        <span>VALID TO</span>
+      </FormField>
+      <FormField label="VALID TO" :error="errors.validToDate">
         <PixelInput id="location-valid-to" v-model="form.validToDate" type="date" />
-        <small v-if="errors.validToDate" class="field-error">{{ errors.validToDate }}</small>
-      </label>
-      <label class="resource-form__field">
-        <span>DESCRIPTION</span>
+      </FormField>
+      <FormField label="DESCRIPTION" :error="errors.description">
         <textarea v-model="form.description" class="pixel-input" maxlength="2000" rows="4" />
-        <small v-if="errors.description" class="field-error">{{ errors.description }}</small>
-      </label>
-      <label class="resource-form__field">
-        <span>PRIMARY LOCATION</span>
+      </FormField>
+      <FormField label="PRIMARY LOCATION" :error="errors.isPrimary">
         <input v-model="form.isPrimary" type="checkbox">
-        <small v-if="errors.isPrimary" class="field-error">{{ errors.isPrimary }}</small>
-      </label>
+      </FormField>
     </div>
-    <div class="resource-form__actions">
-      <PixelButton type="submit" variant="primary" :disabled="loading">{{ loading ? 'SAVING...' : mode === 'edit' ? 'UPDATE RECORD' : 'ADD RECORD' }}</PixelButton>
-      <PixelButton type="button" variant="secondary" :disabled="loading" @click="emit('cancel')">CANCEL</PixelButton>
-    </div>
+    <FormActions :loading="loading" :mode="mode" @cancel="emit('cancel')" />
   </form>
 </template>
