@@ -1,20 +1,21 @@
-using NostalgiaByte.Api.Contracts.GameConsole;
 using NostalgiaByte.Api.Exceptions;
-using NostalgiaByte.DAL.Repositories;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAO;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Services;
 
 internal sealed class GameConsoleService(IGameConsoleRepository repository, IManufacturerRepository manufacturers) : IGameConsoleService
 {
-    public async Task<IReadOnlyList<GameConsoleResponse>> GetAllAsync(
+    public async Task<IReadOnlyList<GameConsoleResult>> GetAllAsync(
         CancellationToken cancellationToken)
     {
         var consoles = await repository.GetAllAsync(cancellationToken);
         return consoles.Select(ToResponse).ToList();
     }
 
-    public async Task<GameConsoleResponse> GetByIdAsync(
+    public async Task<GameConsoleResult> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
     {
@@ -24,11 +25,11 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         return ToResponse(console);
     }
 
-    public async Task<GameConsoleResponse> CreateAsync(
-        CreateGameConsoleRequest request,
+    public async Task<GameConsoleResult> CreateAsync(
+        GameConsoleDetails request,
         CancellationToken cancellationToken)
     {
-        await ValidateDatesAsync(request.ManufacturerID, request.ReleaseDate, request.DiscontinuedDate, cancellationToken);
+        await ValidateDatesAsync(request, cancellationToken);
         var console = new GameConsole
         {
             Name = request.Name.Trim(),
@@ -46,13 +47,13 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
 
     public async Task UpdateAsync(
         int id,
-        UpdateGameConsoleRequest request,
+        GameConsoleDetails request,
         CancellationToken cancellationToken)
     {
         var console = await repository.GetByIdAsync(id, cancellationToken)
             ?? throw new ResourceNotFoundException($"Game console '{id}' was not found.");
 
-        await ValidateDatesAsync(request.ManufacturerID, request.ReleaseDate, request.DiscontinuedDate, cancellationToken);
+        await ValidateDatesAsync(request, cancellationToken);
         console.Name = request.Name.Trim();
         console.ManufacturerID = request.ManufacturerID;
         console.ReleaseDate = request.ReleaseDate;
@@ -73,15 +74,12 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         }
     }
 
-    private async Task ValidateDatesAsync(int manufacturerId, DateTime releaseDate, DateTime? discontinuedDate, CancellationToken cancellationToken)
+    private async Task ValidateDatesAsync(GameConsoleDetails details, CancellationToken cancellationToken)
     {
-        var manufacturer = await manufacturers.GetByIdAsync(manufacturerId, cancellationToken);
+        var manufacturer = await manufacturers.GetByIdAsync(details.ManufacturerID, cancellationToken);
         if (manufacturer is null)
             throw new DomainValidationException("ManufacturerID", "Select an existing manufacturer.");
-        if (releaseDate.Date < manufacturer.FoundedDate.Date)
-            throw new DomainValidationException("ReleaseDate", "Release date cannot be before the manufacturer was founded.");
-        if (discontinuedDate.HasValue && discontinuedDate.Value.Date < releaseDate.Date)
-            throw new DomainValidationException("DiscontinuedDate", "Discontinuation date cannot be before the release date.");
+        details.ValidateDates(manufacturer.FoundedDate);
     }
 
     private static string? NormalizeDescription(string? description)
@@ -89,9 +87,9 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         return string.IsNullOrWhiteSpace(description) ? null : description.Trim();
     }
 
-    private static GameConsoleResponse ToResponse(GameConsole console)
+    private static GameConsoleResult ToResponse(GameConsole console)
     {
-        return new GameConsoleResponse(
+        return new GameConsoleResult(
             console.Id,
             console.Name,
             console.ManufacturerID,

@@ -1,20 +1,21 @@
-using NostalgiaByte.Api.Contracts.GameConsole;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Services;
 
 public interface IGameConsoleService
 {
-    Task<IReadOnlyList<GameConsoleResponse>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<GameConsoleResult>> GetAllAsync(CancellationToken cancellationToken);
 
-    Task<GameConsoleResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
+    Task<GameConsoleResult> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-    Task<GameConsoleResponse> CreateAsync(
-        CreateGameConsoleRequest request,
+    Task<GameConsoleResult> CreateAsync(
+        GameConsoleDetails request,
         CancellationToken cancellationToken);
 
     Task UpdateAsync(
         int id,
-        UpdateGameConsoleRequest request,
+        GameConsoleDetails request,
         CancellationToken cancellationToken);
 
     Task DeleteAsync(int id, CancellationToken cancellationToken);

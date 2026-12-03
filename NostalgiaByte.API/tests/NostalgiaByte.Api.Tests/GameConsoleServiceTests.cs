@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using NostalgiaByte.Api.Contracts.GameConsole;
-using NostalgiaByte.Api.Exceptions;
-using NostalgiaByte.Api.Services;
+using NostalgiaByte.Application.Exceptions;
+using NostalgiaByte.Application.Services;
 using NostalgiaByte.DAL.Data;
-using NostalgiaByte.DAL.ReadModels;
-using NostalgiaByte.DAL.Repositories;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAO;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Tests;
 
@@ -39,7 +39,7 @@ public sealed class GameConsoleServiceTests
         manufacturers.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ManufacturerReadModel(1, "Maker", "Japan", founded, null, founded, founded, 0));
         var service = new GameConsoleService(consoles.Object, manufacturers.Object);
-        var request = new CreateGameConsoleRequest
+        var request = new GameConsoleDetails
         {
             Name = "  Console  ",
             ManufacturerID = 1,
@@ -90,7 +90,7 @@ public sealed class GameConsoleServiceTests
             .ReturnsAsync(new ManufacturerReadModel(1, "Maker", "Japan", founded, null, founded, founded, 0));
         var service = new GameConsoleService(consoles.Object, manufacturers.Object);
 
-        await service.UpdateAsync(1, new UpdateGameConsoleRequest
+        await service.UpdateAsync(1, new GameConsoleDetails
         {
             Name = "  New  ", ManufacturerID = 1, ReleaseDate = founded, Description = "  Details  "
         }, default);
@@ -106,7 +106,7 @@ public sealed class GameConsoleServiceTests
         var consoles = new Mock<IGameConsoleRepository>();
         var service = new GameConsoleService(consoles.Object, Mock.Of<IManufacturerRepository>());
 
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.UpdateAsync(42, new UpdateGameConsoleRequest(), default));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.UpdateAsync(42, new GameConsoleDetails(), default));
 
         consoles.Verify(repository => repository.UpdateAsync(It.IsAny<GameConsole>(), It.IsAny<CancellationToken>()), Times.Never);
     }

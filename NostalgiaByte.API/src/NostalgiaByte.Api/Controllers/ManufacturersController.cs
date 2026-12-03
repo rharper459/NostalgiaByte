@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NostalgiaByte.Api.Authorization;
 using NostalgiaByte.Api.Contracts.Manufacturer;
-using NostalgiaByte.Api.Services;
+using NostalgiaByte.Application.Services;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Controllers;
 
@@ -14,7 +16,7 @@ public sealed class ManufacturersController(IManufacturerService service) : Cont
     public async Task<ActionResult<IReadOnlyList<ManufacturerResponse>>> GetAll(
         CancellationToken cancellationToken)
     {
-        return Ok(await service.GetAllAsync(cancellationToken));
+        return Ok((await service.GetAllAsync(cancellationToken)).Select(ToResponse).ToList());
     }
 
     [HttpGet("{id:int}")]
@@ -22,7 +24,7 @@ public sealed class ManufacturersController(IManufacturerService service) : Cont
         int id,
         CancellationToken cancellationToken)
     {
-        return Ok(await service.GetByIdAsync(id, cancellationToken));
+        return Ok(ToResponse(await service.GetByIdAsync(id, cancellationToken)));
     }
 
     [HttpPost]
@@ -31,7 +33,7 @@ public sealed class ManufacturersController(IManufacturerService service) : Cont
         CreateManufacturerRequest request,
         CancellationToken cancellationToken)
     {
-        var response = await service.CreateAsync(request, cancellationToken);
+        var response = ToResponse(await service.CreateAsync(ToDetails(request), cancellationToken));
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
@@ -42,7 +44,7 @@ public sealed class ManufacturersController(IManufacturerService service) : Cont
         UpdateManufacturerRequest request,
         CancellationToken cancellationToken)
     {
-        await service.UpdateAsync(id, request, cancellationToken);
+        await service.UpdateAsync(id, ToDetails(request), cancellationToken);
         return NoContent();
     }
 
@@ -55,4 +57,11 @@ public sealed class ManufacturersController(IManufacturerService service) : Cont
         await service.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
+
+    private static ManufacturerDetails ToDetails(ManufacturerRequest request) =>
+        new(request.Name, request.CountryofOrigin, request.FoundedDate, request.NoLongerActiveDate);
+
+    private static ManufacturerResponse ToResponse(ManufacturerResult result) =>
+        new(result.Id, result.Name, result.CountryofOrigin, result.FoundedDate, result.NoLongerActiveDate,
+            result.IsActive, result.TotalConsolesCount, result.CreatedAtUtc, result.UpdatedAtUtc);
 }

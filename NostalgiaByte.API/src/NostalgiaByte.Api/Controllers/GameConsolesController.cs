@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NostalgiaByte.Api.Authorization;
 using NostalgiaByte.Api.Contracts.GameConsole;
-using NostalgiaByte.Api.Services;
+using NostalgiaByte.Application.Services;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Controllers;
 
@@ -15,7 +17,7 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
     public async Task<ActionResult<IReadOnlyList<GameConsoleResponse>>> GetAll(
         CancellationToken cancellationToken)
     {
-        return Ok(await service.GetAllAsync(cancellationToken));
+        return Ok((await service.GetAllAsync(cancellationToken)).Select(ToResponse).ToList());
     }
 
     [HttpGet("{id:int}")]
@@ -23,7 +25,7 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
         int id,
         CancellationToken cancellationToken)
     {
-        return Ok(await service.GetByIdAsync(id, cancellationToken));
+        return Ok(ToResponse(await service.GetByIdAsync(id, cancellationToken)));
     }
 
     [HttpPost]
@@ -32,7 +34,7 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
         CreateGameConsoleRequest request,
         CancellationToken cancellationToken)
     {
-        var response = await service.CreateAsync(request, cancellationToken);
+        var response = ToResponse(await service.CreateAsync(ToDetails(request), cancellationToken));
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
@@ -43,7 +45,7 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
         UpdateGameConsoleRequest request,
         CancellationToken cancellationToken)
     {
-        await service.UpdateAsync(id, request, cancellationToken);
+        await service.UpdateAsync(id, ToDetails(request), cancellationToken);
         return NoContent();
     }
 
@@ -56,4 +58,20 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
         await service.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
+
+    private static GameConsoleDetails ToDetails(GameConsoleRequest request) => new()
+    {
+        Name = request.Name,
+        ManufacturerID = request.ManufacturerID,
+        ReleaseDate = request.ReleaseDate,
+        ConsoleGeneration = request.ConsoleGeneration,
+        UnitsSold = request.UnitsSold,
+        Description = request.Description,
+        DiscontinuedDate = request.DiscontinuedDate
+    };
+
+    private static GameConsoleResponse ToResponse(GameConsoleResult result) =>
+        new(result.Id, result.Name, result.ManufacturerID, result.ReleaseDate, result.ConsoleGeneration,
+            result.UnitsSold, result.Description, result.DiscontinuedDate, result.IsDiscontinued,
+            result.CreatedAtUtc, result.UpdatedAtUtc);
 }

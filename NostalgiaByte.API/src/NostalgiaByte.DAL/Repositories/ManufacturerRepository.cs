@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAL.Data;
-using NostalgiaByte.DAL.ReadModels;
 using NostalgiaByte.DAO;
 
 namespace NostalgiaByte.DAL.Repositories;

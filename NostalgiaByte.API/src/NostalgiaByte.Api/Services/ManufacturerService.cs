@@ -1,21 +1,21 @@
-using NostalgiaByte.Api.Contracts.Manufacturer;
 using NostalgiaByte.Api.Exceptions;
-using NostalgiaByte.DAL.Repositories;
-using NostalgiaByte.DAL.ReadModels;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAO;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Services;
 
 internal sealed class ManufacturerService(IManufacturerRepository repository, IGameConsoleRepository consoles) : IManufacturerService
 {
-    public async Task<IReadOnlyList<ManufacturerResponse>> GetAllAsync(
+    public async Task<IReadOnlyList<ManufacturerResult>> GetAllAsync(
         CancellationToken cancellationToken)
     {
         var manufacturers = await repository.GetAllAsync(cancellationToken);
         return manufacturers.Select(ToResponse).ToList();
     }
 
-    public async Task<ManufacturerResponse> GetByIdAsync(
+    public async Task<ManufacturerResult> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
     {
@@ -25,11 +25,11 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
         return ToResponse(manufacturer);
     }
 
-    public async Task<ManufacturerResponse> CreateAsync(
-        CreateManufacturerRequest request,
+    public async Task<ManufacturerResult> CreateAsync(
+        ManufacturerDetails request,
         CancellationToken cancellationToken)
     {
-        ValidateDates(request.FoundedDate, request.NoLongerActiveDate);
+        request.ValidateDates();
         var manufacturer = new Manufacturer
         {
             Name = request.Name.Trim(),
@@ -44,13 +44,13 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
 
     public async Task UpdateAsync(
         int id,
-        UpdateManufacturerRequest request,
+        ManufacturerDetails request,
         CancellationToken cancellationToken)
     {
         var manufacturer = await repository.GetByIdForUpdateAsync(id, cancellationToken)
             ?? throw new ResourceNotFoundException($"Manufacturer '{id}' was not found.");
 
-        ValidateDates(request.FoundedDate, request.NoLongerActiveDate);
+        request.ValidateDates();
         if (await consoles.HasReleaseBeforeAsync(id, request.FoundedDate, cancellationToken))
             throw new DomainValidationException("FoundedDate", "Founding date cannot be after an existing console's release date.");
 
@@ -78,17 +78,9 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
         }
     }
 
-    private static void ValidateDates(DateTime foundedDate, DateTime? noLongerActiveDate)
+    private static ManufacturerResult ToResponse(ManufacturerReadModel manufacturer)
     {
-        if (foundedDate == default)
-            throw new DomainValidationException("FoundedDate", "Founding date is required.");
-        if (noLongerActiveDate.HasValue && noLongerActiveDate.Value.Date < foundedDate.Date)
-            throw new DomainValidationException("NoLongerActiveDate", "Closure date cannot be before the founding date.");
-    }
-
-    private static ManufacturerResponse ToResponse(ManufacturerReadModel manufacturer)
-    {
-        return new ManufacturerResponse(
+        return new ManufacturerResult(
             manufacturer.Id,
             manufacturer.Name,
             manufacturer.CountryofOrigin,
@@ -100,11 +92,11 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
             manufacturer.UpdatedAtUtc);
     }
 
-    private static ManufacturerResponse ToResponse(
+    private static ManufacturerResult ToResponse(
         Manufacturer manufacturer,
         int totalConsolesCount)
     {
-        return new ManufacturerResponse(
+        return new ManufacturerResult(
             manufacturer.Id,
             manufacturer.Name,
             manufacturer.CountryofOrigin,

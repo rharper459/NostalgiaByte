@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\NostalgiaByte.Application\NostalgiaByte.Application.csproj" />
     <ProjectReference Include="..\NostalgiaByte.DAO\NostalgiaByte.DAO.csproj" />
   </ItemGroup>
 

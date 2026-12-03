@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NostalgiaByte.Api.Exceptions;
+using NostalgiaByte.Application.Exceptions;
 using NostalgiaByte.DAL.Repositories;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Tests;
 

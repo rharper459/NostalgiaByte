@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <ProjectReference Include="..\NostalgiaByte.Application\NostalgiaByte.Application.csproj" />
     <ProjectReference Include="..\NostalgiaByte.DAL\NostalgiaByte.DAL.csproj" />
+    <ProjectReference Include="..\NostalgiaByte.Domain\NostalgiaByte.Domain.csproj" />
     <InternalsVisibleTo Include="NostalgiaByte.Api.Tests" />
   </ItemGroup>
 

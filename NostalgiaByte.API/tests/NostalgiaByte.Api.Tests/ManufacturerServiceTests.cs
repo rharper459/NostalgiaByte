@@ -1,10 +1,10 @@
 using Moq;
-using NostalgiaByte.Api.Contracts.Manufacturer;
-using NostalgiaByte.Api.Exceptions;
-using NostalgiaByte.Api.Services;
-using NostalgiaByte.DAL.ReadModels;
-using NostalgiaByte.DAL.Repositories;
+using NostalgiaByte.Application.Exceptions;
+using NostalgiaByte.Application.Services;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAO;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Tests;
 
@@ -32,10 +32,7 @@ public sealed class ManufacturerServiceTests
     {
         var manufacturers = new Mock<IManufacturerRepository>();
         var service = new ManufacturerService(manufacturers.Object, Mock.Of<IGameConsoleRepository>());
-        var request = new CreateManufacturerRequest
-        {
-            Name = "  Maker  ", CountryofOrigin = "  Japan  ", FoundedDate = new DateTime(1900, 1, 1)
-        };
+        var request = new ManufacturerDetails("  Maker  ", "  Japan  ", new DateTime(1900, 1, 1), null);
 
         var result = await service.CreateAsync(request, default);
 
@@ -52,7 +49,7 @@ public sealed class ManufacturerServiceTests
         var service = new ManufacturerService(manufacturers.Object, Mock.Of<IGameConsoleRepository>());
 
         var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.CreateAsync(
-            new CreateManufacturerRequest { Name = "Maker", CountryofOrigin = "Japan" }, default));
+            new ManufacturerDetails("Maker", "Japan", default, null), default));
 
         Assert.Equal("FoundedDate", exception.Field);
         manufacturers.Verify(repository => repository.CreateAsync(It.IsAny<Manufacturer>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -64,7 +61,7 @@ public sealed class ManufacturerServiceTests
         var manufacturers = new Mock<IManufacturerRepository>();
         var service = new ManufacturerService(manufacturers.Object, Mock.Of<IGameConsoleRepository>());
 
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.UpdateAsync(42, new UpdateManufacturerRequest(), default));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.UpdateAsync(42, new ManufacturerDetails("", "", default, null), default));
 
         manufacturers.Verify(repository => repository.UpdateAsync(It.IsAny<Manufacturer>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -77,10 +74,7 @@ public sealed class ManufacturerServiceTests
         manufacturers.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(manufacturer);
         var service = new ManufacturerService(manufacturers.Object, Mock.Of<IGameConsoleRepository>());
 
-        await service.UpdateAsync(1, new UpdateManufacturerRequest
-        {
-            Name = "  Maker  ", CountryofOrigin = "  Japan  ", FoundedDate = new DateTime(1900, 1, 1)
-        }, default);
+        await service.UpdateAsync(1, new ManufacturerDetails("  Maker  ", "  Japan  ", new DateTime(1900, 1, 1), null), default);
 
         Assert.Equal("Maker", manufacturer.Name);
         Assert.Equal("Japan", manufacturer.CountryofOrigin);

@@ -1,4 +1,4 @@
-namespace NostalgiaByte.DAL.ReadModels;
+namespace NostalgiaByte.Application.Models;
 
 public sealed record ManufacturerReadModel(
     int Id,

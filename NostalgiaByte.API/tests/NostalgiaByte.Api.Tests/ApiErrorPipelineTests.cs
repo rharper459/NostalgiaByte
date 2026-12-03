@@ -11,7 +11,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using NostalgiaByte.Api.Exceptions;
+using NostalgiaByte.Application.Exceptions;
 using NostalgiaByte.DAL.Repositories;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Tests;
 

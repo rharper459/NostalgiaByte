@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NostalgiaByte.Api.Authorization;
 using NostalgiaByte.Api.Contracts.ManufacturerLocation;
-using NostalgiaByte.Api.Services;
+using NostalgiaByte.Application.Services;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Controllers;
 
@@ -14,7 +16,7 @@ public sealed class ManufacturerLocationsController(IManufacturerLocationService
     public async Task<ActionResult<IReadOnlyList<ManufacturerLocationResponse>>> GetAll(
         CancellationToken cancellationToken)
     {
-        return Ok(await service.GetAllAsync(cancellationToken));
+        return Ok((await service.GetAllAsync(cancellationToken)).Select(ToResponse).ToList());
     }
 
     [HttpGet("{id:int}")]
@@ -22,7 +24,7 @@ public sealed class ManufacturerLocationsController(IManufacturerLocationService
         int id,
         CancellationToken cancellationToken)
     {
-        return Ok(await service.GetByIdAsync(id, cancellationToken));
+        return Ok(ToResponse(await service.GetByIdAsync(id, cancellationToken)));
     }
 
     [HttpPost]
@@ -31,7 +33,7 @@ public sealed class ManufacturerLocationsController(IManufacturerLocationService
         CreateManufacturerLocationRequest request,
         CancellationToken cancellationToken)
     {
-        var response = await service.CreateAsync(request, cancellationToken);
+        var response = ToResponse(await service.CreateAsync(ToDetails(request), cancellationToken));
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
@@ -42,7 +44,7 @@ public sealed class ManufacturerLocationsController(IManufacturerLocationService
         UpdateManufacturerLocationRequest request,
         CancellationToken cancellationToken)
     {
-        await service.UpdateAsync(id, request, cancellationToken);
+        await service.UpdateAsync(id, ToDetails(request), cancellationToken);
         return NoContent();
     }
 
@@ -55,4 +57,20 @@ public sealed class ManufacturerLocationsController(IManufacturerLocationService
         await service.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
+
+    private static ManufacturerLocationDetails ToDetails(ManufacturerLocationRequest request) => new()
+    {
+        ManufacturerID = request.ManufacturerID,
+        Name = request.Name,
+        Latitude = request.Latitude,
+        Longitude = request.Longitude,
+        IsPrimary = request.IsPrimary,
+        ValidFromDate = request.ValidFromDate,
+        ValidToDate = request.ValidToDate,
+        Description = request.Description
+    };
+
+    private static ManufacturerLocationResponse ToResponse(ManufacturerLocationResult result) =>
+        new(result.Id, result.ManufacturerID, result.Name, result.Latitude, result.Longitude, result.IsPrimary,
+            result.ValidFromDate, result.ValidToDate, result.Description, result.CreatedAtUtc, result.UpdatedAtUtc);
 }

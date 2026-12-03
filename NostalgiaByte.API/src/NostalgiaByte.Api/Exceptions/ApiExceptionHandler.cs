@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using NostalgiaByte.Application.Exceptions;
 using NostalgiaByte.DAL.Repositories;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Exceptions;
 

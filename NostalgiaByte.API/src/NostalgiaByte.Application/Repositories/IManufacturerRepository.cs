@@ -1,7 +1,7 @@
+using NostalgiaByte.Application.Models;
 using NostalgiaByte.DAO;
-using NostalgiaByte.DAL.ReadModels;
 
-namespace NostalgiaByte.DAL.Repositories;
+namespace NostalgiaByte.Application.Repositories;
 
 public enum ManufacturerDeletionStatus
 {

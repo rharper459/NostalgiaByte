@@ -1,6 +1,6 @@
 using NostalgiaByte.DAO;
 
-namespace NostalgiaByte.DAL.Repositories;
+namespace NostalgiaByte.Application.Repositories;
 
 public interface IManufacturerLocationRepository
 {

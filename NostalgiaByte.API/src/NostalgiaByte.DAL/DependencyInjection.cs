@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAL.Data;
 using NostalgiaByte.DAL.Repositories;
 

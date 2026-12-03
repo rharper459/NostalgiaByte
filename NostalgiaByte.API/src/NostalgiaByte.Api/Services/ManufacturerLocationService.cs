@@ -1,20 +1,21 @@
-using NostalgiaByte.Api.Contracts.ManufacturerLocation;
 using NostalgiaByte.Api.Exceptions;
-using NostalgiaByte.DAL.Repositories;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAO;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Services;
 
 internal sealed class ManufacturerLocationService(IManufacturerLocationRepository repository, IManufacturerRepository manufacturers) : IManufacturerLocationService
 {
-    public async Task<IReadOnlyList<ManufacturerLocationResponse>> GetAllAsync(
+    public async Task<IReadOnlyList<ManufacturerLocationResult>> GetAllAsync(
         CancellationToken cancellationToken)
     {
         var locations = await repository.GetAllAsync(cancellationToken);
         return locations.Select(ToResponse).ToList();
     }
 
-    public async Task<ManufacturerLocationResponse> GetByIdAsync(
+    public async Task<ManufacturerLocationResult> GetByIdAsync(
         int id,
         CancellationToken cancellationToken)
     {
@@ -24,11 +25,11 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         return ToResponse(location);
     }
 
-    public async Task<ManufacturerLocationResponse> CreateAsync(
-        CreateManufacturerLocationRequest request,
+    public async Task<ManufacturerLocationResult> CreateAsync(
+        ManufacturerLocationDetails request,
         CancellationToken cancellationToken)
     {
-        await ValidateAsync(request.ManufacturerID, request.IsPrimary, request.ValidFromDate, request.ValidToDate, null, cancellationToken);
+        await ValidateAsync(request, null, cancellationToken);
         var location = new ManufacturerLocation
         {
             ManufacturerID = request.ManufacturerID,
@@ -47,13 +48,13 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
 
     public async Task UpdateAsync(
         int id,
-        UpdateManufacturerLocationRequest request,
+        ManufacturerLocationDetails request,
         CancellationToken cancellationToken)
     {
         var location = await repository.GetByIdAsync(id, cancellationToken)
             ?? throw new ResourceNotFoundException($"Manufacturer location '{id}' was not found.");
 
-        await ValidateAsync(request.ManufacturerID, request.IsPrimary, request.ValidFromDate, request.ValidToDate, id, cancellationToken);
+        await ValidateAsync(request, id, cancellationToken);
         location.ManufacturerID = request.ManufacturerID;
         location.Name = request.Name.Trim();
         location.Latitude = request.Latitude;
@@ -75,13 +76,12 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         }
     }
 
-    private async Task ValidateAsync(int manufacturerId, bool isPrimary, DateTime? validFromDate, DateTime? validToDate, int? exceptId, CancellationToken cancellationToken)
+    private async Task ValidateAsync(ManufacturerLocationDetails details, int? exceptId, CancellationToken cancellationToken)
     {
-        if (await manufacturers.GetByIdAsync(manufacturerId, cancellationToken) is null)
+        if (await manufacturers.GetByIdAsync(details.ManufacturerID, cancellationToken) is null)
             throw new DomainValidationException("ManufacturerID", "Select an existing manufacturer.");
-        if (validFromDate.HasValue && validToDate.HasValue && validToDate.Value.Date < validFromDate.Value.Date)
-            throw new DomainValidationException("ValidToDate", "Location end date cannot be before its start date.");
-        if (isPrimary && !validToDate.HasValue && await repository.HasCurrentPrimaryAsync(manufacturerId, exceptId, cancellationToken))
+        details.ValidateDates();
+        if (details.IsPrimary && !details.ValidToDate.HasValue && await repository.HasCurrentPrimaryAsync(details.ManufacturerID, exceptId, cancellationToken))
             throw PrimaryConflict();
     }
 
@@ -95,9 +95,9 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         return string.IsNullOrWhiteSpace(description) ? null : description.Trim();
     }
 
-    private static ManufacturerLocationResponse ToResponse(ManufacturerLocation location)
+    private static ManufacturerLocationResult ToResponse(ManufacturerLocation location)
     {
-        return new ManufacturerLocationResponse(
+        return new ManufacturerLocationResult(
             location.Id,
             location.ManufacturerID,
             location.Name,

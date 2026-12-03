@@ -1,23 +1,24 @@
-using NostalgiaByte.Api.Contracts.ManufacturerLocation;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Services;
 
 public interface IManufacturerLocationService
 {
-    Task<IReadOnlyList<ManufacturerLocationResponse>> GetAllAsync(
+    Task<IReadOnlyList<ManufacturerLocationResult>> GetAllAsync(
         CancellationToken cancellationToken);
 
-    Task<ManufacturerLocationResponse> GetByIdAsync(
+    Task<ManufacturerLocationResult> GetByIdAsync(
         int id,
         CancellationToken cancellationToken);
 
-    Task<ManufacturerLocationResponse> CreateAsync(
-        CreateManufacturerLocationRequest request,
+    Task<ManufacturerLocationResult> CreateAsync(
+        ManufacturerLocationDetails request,
         CancellationToken cancellationToken);
 
     Task UpdateAsync(
         int id,
-        UpdateManufacturerLocationRequest request,
+        ManufacturerLocationDetails request,
         CancellationToken cancellationToken);
 
     Task DeleteAsync(int id, CancellationToken cancellationToken);

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAL.Data;
 using NostalgiaByte.DAO;
 

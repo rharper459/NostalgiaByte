@@ -1,10 +1,10 @@
 using Moq;
-using NostalgiaByte.Api.Contracts.ManufacturerLocation;
-using NostalgiaByte.Api.Exceptions;
-using NostalgiaByte.Api.Services;
-using NostalgiaByte.DAL.ReadModels;
-using NostalgiaByte.DAL.Repositories;
+using NostalgiaByte.Application.Exceptions;
+using NostalgiaByte.Application.Services;
+using NostalgiaByte.Application.Models;
+using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAO;
+using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Tests;
 
@@ -28,7 +28,7 @@ public sealed class ManufacturerLocationServiceTests
         var locations = new Mock<IManufacturerLocationRepository>();
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
 
-        var result = await service.CreateAsync(new CreateManufacturerLocationRequest
+        var result = await service.CreateAsync(new ManufacturerLocationDetails
         {
             ManufacturerID = 1, Name = "  Office  ", Description = description
         }, default);
@@ -46,7 +46,7 @@ public sealed class ManufacturerLocationServiceTests
         var locations = new Mock<IManufacturerLocationRepository>();
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
 
-        await service.CreateAsync(new CreateManufacturerLocationRequest { ManufacturerID = 1, Name = "Office" }, default);
+        await service.CreateAsync(new ManufacturerLocationDetails { ManufacturerID = 1, Name = "Office" }, default);
 
         locations.Verify(repository => repository.HasCurrentPrimaryAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -57,7 +57,7 @@ public sealed class ManufacturerLocationServiceTests
         var locations = new Mock<IManufacturerLocationRepository>();
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
 
-        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.UpdateAsync(42, new UpdateManufacturerLocationRequest(), default));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.UpdateAsync(42, new ManufacturerLocationDetails(), default));
 
         locations.Verify(repository => repository.UpdateAsync(It.IsAny<ManufacturerLocation>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -70,7 +70,7 @@ public sealed class ManufacturerLocationServiceTests
         locations.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(location);
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
 
-        await service.UpdateAsync(1, new UpdateManufacturerLocationRequest
+        await service.UpdateAsync(1, new ManufacturerLocationDetails
         {
             ManufacturerID = 1, Name = "  Office  ", Latitude = 90, Longitude = -180, Description = "  Details  "
         }, default);
@@ -107,8 +107,8 @@ public sealed class ManufacturerLocationServiceTests
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
 
         var exception = await Assert.ThrowsAsync<DomainValidationException>(() => update
-            ? service.UpdateAsync(7, new UpdateManufacturerLocationRequest { ManufacturerID = 42, Name = "Office" }, default)
-            : service.CreateAsync(new CreateManufacturerLocationRequest { ManufacturerID = 42, Name = "Office" }, default));
+            ? service.UpdateAsync(7, new ManufacturerLocationDetails { ManufacturerID = 42, Name = "Office" }, default)
+            : service.CreateAsync(new ManufacturerLocationDetails { ManufacturerID = 42, Name = "Office" }, default));
 
         Assert.Equal("ManufacturerID", exception.Field);
         locations.Verify(repository => repository.CreateAsync(It.IsAny<ManufacturerLocation>(), It.IsAny<CancellationToken>()), Times.Never);
