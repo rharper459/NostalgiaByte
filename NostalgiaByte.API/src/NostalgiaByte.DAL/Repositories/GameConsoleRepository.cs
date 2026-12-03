@@ -24,6 +24,13 @@ internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IG
                 cancellationToken);
     }
 
+    public Task<bool> HasReleaseBeforeAsync(int manufacturerId, DateTime foundedDate, CancellationToken cancellationToken)
+    {
+        return dbContext.GameConsoles.AnyAsync(console =>
+            console.ManufacturerID == manufacturerId && console.DeletedAtUtc == null &&
+            console.ReleaseDate < foundedDate.Date, cancellationToken);
+    }
+
     public async Task<GameConsole> CreateAsync(
         GameConsole console,
         CancellationToken cancellationToken)

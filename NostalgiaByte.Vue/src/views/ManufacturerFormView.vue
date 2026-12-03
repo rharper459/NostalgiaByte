@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Swal from 'sweetalert2'
+import { getGameConsoles } from '../api/gameConsoles.js'
 import {
   createEmptyManufacturer,
   useManufacturers,
@@ -19,6 +20,7 @@ const {
   createManufacturer,
 } = useManufacturers()
 const record = ref(createEmptyManufacturer())
+const consoles = ref([])
 const ready = ref(!route.params.id)
 const isEdit = computed(() => !!route.params.id)
 
@@ -37,9 +39,15 @@ async function loadForm() {
   if (!isEdit.value) return
 
   try {
-    record.value = await fetchManufacturer(route.params.id)
+    const [manufacturer, gameConsoles] = await Promise.all([
+      fetchManufacturer(route.params.id),
+      getGameConsoles(),
+    ])
+    record.value = manufacturer
+    consoles.value = gameConsoles
     ready.value = true
   } catch {
+    error.value ??= 'The console archive could not be loaded.'
     ready.value = false
     await showError('COULD NOT LOAD RECORD')
   }
@@ -92,6 +100,7 @@ onMounted(loadForm)
     <ManufacturerForm
       v-if="ready"
       :model-value="record"
+      :consoles="consoles"
       :loading="loading"
       :mode="isEdit ? 'edit' : 'create'"
       @submit="saveRecord"

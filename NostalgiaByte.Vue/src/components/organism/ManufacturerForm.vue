@@ -7,6 +7,10 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  consoles: {
+    type: Array,
+    default: () => [],
+  },
   loading: {
     type: Boolean,
     default: false,
@@ -49,6 +53,14 @@ function validate() {
   if (!form.countryofOrigin.trim()) errors.countryofOrigin = 'COUNTRY OF ORIGIN IS REQUIRED.'
   if (form.countryofOrigin.trim().length > 100) errors.countryofOrigin = 'COUNTRY OF ORIGIN IS TOO LONG.'
   if (!form.foundedDate) errors.foundedDate = 'FOUNDING DATE IS REQUIRED.'
+  if (form.foundedDate && props.consoles.some((console) =>
+    Number(console.manufacturerID) === Number(props.modelValue.id) &&
+    dateInputValue(console.releaseDate) < form.foundedDate)) {
+    errors.foundedDate = 'FOUNDING DATE CANNOT BE AFTER AN EXISTING CONSOLE RELEASE.'
+  }
+  if (form.foundedDate && form.noLongerActiveDate && form.noLongerActiveDate < form.foundedDate) {
+    errors.noLongerActiveDate = 'CLOSURE DATE CANNOT BE BEFORE THE FOUNDING DATE.'
+  }
 
   return Object.keys(errors).length === 0
 }
@@ -89,6 +101,7 @@ function submitForm() {
       <label class="resource-form__field">
         <span>NO LONGER ACTIVE DATE</span>
         <input v-model="form.noLongerActiveDate" class="pixel-input" type="date">
+        <small v-if="errors.noLongerActiveDate" class="field-error">{{ errors.noLongerActiveDate }}</small>
       </label>
     </div>
 

@@ -6,6 +6,7 @@ import PixelInput from '../atom/PixelInput.vue'
 const props = defineProps({
   modelValue: { type: Object, required: true },
   manufacturers: { type: Array, required: true },
+  locations: { type: Array, default: () => [] },
   loading: Boolean,
   mode: { type: String, default: 'create' },
 })
@@ -30,6 +31,12 @@ function submitForm() {
   if (form.latitude === '' || !Number.isFinite(Number(form.latitude)) || Number(form.latitude) < -90 || Number(form.latitude) > 90) errors.latitude = 'LATITUDE MUST BE BETWEEN -90 AND 90.'
   if (form.longitude === '' || !Number.isFinite(Number(form.longitude)) || Number(form.longitude) < -180 || Number(form.longitude) > 180) errors.longitude = 'LONGITUDE MUST BE BETWEEN -180 AND 180.'
   if (form.description?.length > 2000) errors.description = 'DESCRIPTION MUST BE 2000 CHARACTERS OR LESS.'
+  if (form.validFromDate && form.validToDate && form.validToDate < form.validFromDate) errors.validToDate = 'END DATE CANNOT BE BEFORE THE START DATE.'
+  if (form.isPrimary && !form.validToDate && props.locations.some((location) =>
+    Number(location.manufacturerID) === Number(form.manufacturerID) &&
+    Number(location.id) !== Number(props.modelValue.id) && location.isPrimary && !location.validToDate)) {
+    errors.isPrimary = 'THIS MANUFACTURER ALREADY HAS A CURRENT PRIMARY LOCATION.'
+  }
   if (Object.keys(errors).length) return
 
   emit('submit', {
@@ -78,6 +85,7 @@ function submitForm() {
       <label class="resource-form__field">
         <span>VALID TO</span>
         <PixelInput id="location-valid-to" v-model="form.validToDate" type="date" />
+        <small v-if="errors.validToDate" class="field-error">{{ errors.validToDate }}</small>
       </label>
       <label class="resource-form__field">
         <span>DESCRIPTION</span>
@@ -87,6 +95,7 @@ function submitForm() {
       <label class="resource-form__field">
         <span>PRIMARY LOCATION</span>
         <input v-model="form.isPrimary" type="checkbox">
+        <small v-if="errors.isPrimary" class="field-error">{{ errors.isPrimary }}</small>
       </label>
     </div>
     <div class="resource-form__actions">

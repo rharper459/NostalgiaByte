@@ -8,6 +8,8 @@ public interface IGameConsoleRepository
 
     Task<GameConsole?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
+    Task<bool> HasReleaseBeforeAsync(int manufacturerId, DateTime foundedDate, CancellationToken cancellationToken);
+
     Task<GameConsole> CreateAsync(GameConsole console, CancellationToken cancellationToken);
 
     Task UpdateAsync(GameConsole console, CancellationToken cancellationToken);

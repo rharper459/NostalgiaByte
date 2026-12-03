@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NostalgiaByte.Api.Authorization;
 using NostalgiaByte.Api.Contracts.Manufacturer;
+using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.Api.Services;
 
 namespace NostalgiaByte.Api.Controllers;

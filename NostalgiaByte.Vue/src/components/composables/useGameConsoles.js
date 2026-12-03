@@ -23,8 +23,8 @@ export function createEmptyGameConsole() {
 }
 
 function getErrorMessage(error) {
-  return error.response?.data?.title
-    ?? error.response?.data?.detail
+  return error.response?.data?.detail
+    ?? error.response?.data?.title
     ?? 'The console archive could not complete that request.'
 }
 

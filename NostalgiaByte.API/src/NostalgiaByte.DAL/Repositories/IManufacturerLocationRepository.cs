@@ -8,6 +8,8 @@ public interface IManufacturerLocationRepository
 
     Task<ManufacturerLocation?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
+    Task<bool> HasCurrentPrimaryAsync(int manufacturerId, int? exceptId, CancellationToken cancellationToken);
+
     Task<ManufacturerLocation> CreateAsync(
         ManufacturerLocation location,
         CancellationToken cancellationToken);

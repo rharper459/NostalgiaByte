@@ -28,6 +28,14 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
                 cancellationToken);
     }
 
+    public Task<bool> HasCurrentPrimaryAsync(int manufacturerId, int? exceptId, CancellationToken cancellationToken)
+    {
+        return dbContext.ManufacturerLocations.AnyAsync(location =>
+            location.ManufacturerID == manufacturerId && location.Id != exceptId &&
+            location.IsPrimary && location.ValidToDate == null && location.DeletedAtUtc == null,
+            cancellationToken);
+    }
+
     public async Task<ManufacturerLocation> CreateAsync(
         ManufacturerLocation location,
         CancellationToken cancellationToken)

@@ -58,6 +58,13 @@ function validate() {
   if (form.name.trim().length > 100) errors.name = 'CONSOLE NAME IS TOO LONG.'
   if (!Number(form.manufacturerID)) errors.manufacturerID = 'SELECT A MANUFACTURER.'
   if (!form.releaseDate) errors.releaseDate = 'RELEASE DATE IS REQUIRED.'
+  const manufacturer = props.manufacturers.find((item) => item.id === Number(form.manufacturerID))
+  if (form.releaseDate && manufacturer?.foundedDate && form.releaseDate < dateInputValue(manufacturer.foundedDate)) {
+    errors.releaseDate = 'RELEASE DATE CANNOT BE BEFORE THE MANUFACTURER WAS FOUNDED.'
+  }
+  if (form.releaseDate && form.discontinuedDate && form.discontinuedDate < form.releaseDate) {
+    errors.discontinuedDate = 'DISCONTINUATION DATE CANNOT BE BEFORE THE RELEASE DATE.'
+  }
   if (!Number.isInteger(Number(form.consoleGeneration)) || Number(form.consoleGeneration) < 1) {
     errors.consoleGeneration = 'GENERATION MUST BE 1 OR HIGHER.'
   }
@@ -125,6 +132,7 @@ function submitForm() {
       <label class="resource-form__field">
         <span>DISCONTINUED DATE</span>
         <input v-model="form.discontinuedDate" class="pixel-input" type="date">
+        <small v-if="errors.discontinuedDate" class="field-error">{{ errors.discontinuedDate }}</small>
       </label>
 
       <label class="resource-form__field resource-form__field--wide">

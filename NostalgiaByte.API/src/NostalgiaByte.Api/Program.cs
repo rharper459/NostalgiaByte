@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NostalgiaByte.Api.Authorization;
+using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.Api.Seeders;
 using NostalgiaByte.Api.Services;
 using NostalgiaByte.DAL;
@@ -106,6 +107,23 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseCors("VueClient");
+app.Use(async (context, next) =>
+{
+	try
+	{
+		await next();
+	}
+	catch (DomainValidationException exception)
+	{
+		context.Response.StatusCode = StatusCodes.Status400BadRequest;
+		await context.Response.WriteAsJsonAsync(new Microsoft.AspNetCore.Mvc.ValidationProblemDetails(
+			new Dictionary<string, string[]> { [exception.Field] = [exception.Message] })
+		{
+			Status = StatusCodes.Status400BadRequest,
+			Detail = exception.Message
+		});
+	}
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.Use(async (context, next) =>

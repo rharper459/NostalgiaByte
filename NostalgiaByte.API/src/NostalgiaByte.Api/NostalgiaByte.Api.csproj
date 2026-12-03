@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NostalgiaByte.DAL\NostalgiaByte.DAL.csproj" />
+    <InternalsVisibleTo Include="NostalgiaByte.Api.Tests" />
   </ItemGroup>
 
   <ItemGroup>

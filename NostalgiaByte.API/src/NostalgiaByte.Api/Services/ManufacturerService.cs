@@ -1,11 +1,12 @@
 using NostalgiaByte.Api.Contracts.Manufacturer;
+using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.DAL.Repositories;
 using NostalgiaByte.DAL.ReadModels;
 using NostalgiaByte.DAO;
 
 namespace NostalgiaByte.Api.Services;
 
-internal sealed class ManufacturerService(IManufacturerRepository repository) : IManufacturerService
+internal sealed class ManufacturerService(IManufacturerRepository repository, IGameConsoleRepository consoles) : IManufacturerService
 {
     public async Task<IReadOnlyList<ManufacturerResponse>> GetAllAsync(
         CancellationToken cancellationToken)
@@ -28,6 +29,7 @@ internal sealed class ManufacturerService(IManufacturerRepository repository) : 
         CreateManufacturerRequest request,
         CancellationToken cancellationToken)
     {
+        ValidateDates(request.FoundedDate, request.NoLongerActiveDate);
         var manufacturer = new Manufacturer
         {
             Name = request.Name.Trim(),
@@ -47,6 +49,10 @@ internal sealed class ManufacturerService(IManufacturerRepository repository) : 
     {
         var manufacturer = await repository.GetByIdForUpdateAsync(id, cancellationToken)
             ?? throw new KeyNotFoundException($"Manufacturer '{id}' was not found.");
+
+        ValidateDates(request.FoundedDate, request.NoLongerActiveDate);
+        if (await consoles.HasReleaseBeforeAsync(id, request.FoundedDate, cancellationToken))
+            throw new DomainValidationException("FoundedDate", "Founding date cannot be after an existing console's release date.");
 
         manufacturer.Name = request.Name.Trim();
         manufacturer.CountryofOrigin = request.CountryofOrigin.Trim();
@@ -70,6 +76,14 @@ internal sealed class ManufacturerService(IManufacturerRepository repository) : 
         {
             throw new ManufacturerDeletionConflictException(id, result.ActiveConsoleCount);
         }
+    }
+
+    private static void ValidateDates(DateTime foundedDate, DateTime? noLongerActiveDate)
+    {
+        if (foundedDate == default)
+            throw new DomainValidationException("FoundedDate", "Founding date is required.");
+        if (noLongerActiveDate.HasValue && noLongerActiveDate.Value.Date < foundedDate.Date)
+            throw new DomainValidationException("NoLongerActiveDate", "Closure date cannot be before the founding date.");
     }
 
     private static ManufacturerResponse ToResponse(ManufacturerReadModel manufacturer)
@@ -102,6 +116,3 @@ internal sealed class ManufacturerService(IManufacturerRepository repository) : 
             manufacturer.UpdatedAtUtc);
     }
 }
-
-internal sealed class ManufacturerDeletionConflictException(int manufacturerId, int activeConsoleCount)
-    : Exception($"Manufacturer '{manufacturerId}' cannot be deleted while it has {activeConsoleCount} active console(s). Delete or reassign the consoles first.");

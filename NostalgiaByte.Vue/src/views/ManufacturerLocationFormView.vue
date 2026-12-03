@@ -8,7 +8,7 @@ import { createEmptyManufacturerLocation, useManufacturerLocations } from '../co
 
 const route = useRoute()
 const router = useRouter()
-const { manufacturers, loading, error, fetchManufacturers, fetchManufacturerLocation, createManufacturerLocation, updateManufacturerLocation } = useManufacturerLocations()
+const { items, manufacturers, loading, error, fetchManufacturerLocations, fetchManufacturerLocation, createManufacturerLocation, updateManufacturerLocation } = useManufacturerLocations()
 const record = ref(createEmptyManufacturerLocation())
 const ready = ref(false)
 const isEdit = computed(() => !!route.params.id)
@@ -19,7 +19,7 @@ async function showError(title) {
 
 async function loadForm() {
   try {
-    await fetchManufacturers()
+    await fetchManufacturerLocations()
     if (isEdit.value) record.value = await fetchManufacturerLocation(route.params.id)
     ready.value = true
   } catch { await showError('COULD NOT LOAD RECORD') }
@@ -42,6 +42,6 @@ onMounted(loadForm)
     <div v-if="!ready && error" class="error-panel" role="alert"><strong>COULD NOT LOAD RECORD</strong><p>{{ error }}</p></div>
     <div v-else-if="!ready" class="empty-panel" role="status"><strong>LOADING FORM...</strong></div>
     <div v-if="ready && error" class="error-panel" role="alert"><strong>COULD NOT SAVE RECORD</strong><p>{{ error }}</p></div>
-    <ManufacturerLocationForm v-if="ready" :model-value="record" :manufacturers="manufacturers" :loading="loading" :mode="isEdit ? 'edit' : 'create'" @submit="saveRecord" @cancel="router.push({ name: 'manufacturer-locations' })" />
+    <ManufacturerLocationForm v-if="ready" :model-value="record" :manufacturers="manufacturers" :locations="items" :loading="loading" :mode="isEdit ? 'edit' : 'create'" @submit="saveRecord" @cancel="router.push({ name: 'manufacturer-locations' })" />
   </div>
 </template>

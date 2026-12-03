@@ -1,4 +1,7 @@
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using NostalgiaByte.Api.Contracts.ManufacturerLocation;
+using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.DAL.Repositories;
 using NostalgiaByte.DAO;
 
@@ -27,6 +30,7 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         CreateManufacturerLocationRequest request,
         CancellationToken cancellationToken)
     {
+        await ValidateAsync(request.ManufacturerID, request.IsPrimary, request.ValidFromDate, request.ValidToDate, null, cancellationToken);
         var location = new ManufacturerLocation
         {
             ManufacturerID = request.ManufacturerID,
@@ -39,7 +43,14 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
             Description = NormalizeDescription(request.Description)
         };
 
-        await repository.CreateAsync(location, cancellationToken);
+        try
+        {
+            await repository.CreateAsync(location, cancellationToken);
+        }
+        catch (DbUpdateException exception) when (IsPrimaryConflict(exception))
+        {
+            throw PrimaryConflict();
+        }
         return ToResponse(location);
     }
 
@@ -51,6 +62,7 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         var location = await repository.GetByIdAsync(id, cancellationToken)
             ?? throw new KeyNotFoundException($"Manufacturer location '{id}' was not found.");
 
+        await ValidateAsync(request.ManufacturerID, request.IsPrimary, request.ValidFromDate, request.ValidToDate, id, cancellationToken);
         location.ManufacturerID = request.ManufacturerID;
         location.Name = request.Name.Trim();
         location.Latitude = request.Latitude;
@@ -61,7 +73,14 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         location.Description = NormalizeDescription(request.Description);
         location.UpdatedAtUtc = DateTime.UtcNow;
 
-        await repository.UpdateAsync(location, cancellationToken);
+        try
+        {
+            await repository.UpdateAsync(location, cancellationToken);
+        }
+        catch (DbUpdateException exception) when (IsPrimaryConflict(exception))
+        {
+            throw PrimaryConflict();
+        }
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
@@ -70,6 +89,26 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         {
             throw new KeyNotFoundException($"Manufacturer location '{id}' was not found.");
         }
+    }
+
+    private async Task ValidateAsync(int manufacturerId, bool isPrimary, DateTime? validFromDate, DateTime? validToDate, int? exceptId, CancellationToken cancellationToken)
+    {
+        if (validFromDate.HasValue && validToDate.HasValue && validToDate.Value.Date < validFromDate.Value.Date)
+            throw new DomainValidationException("ValidToDate", "Location end date cannot be before its start date.");
+        if (isPrimary && !validToDate.HasValue && await repository.HasCurrentPrimaryAsync(manufacturerId, exceptId, cancellationToken))
+            throw PrimaryConflict();
+    }
+
+    private static bool IsPrimaryConflict(DbUpdateException exception)
+    {
+        return exception.InnerException is SqlException sqlException &&
+            (sqlException.Number == 2601 || sqlException.Number == 2627) &&
+            sqlException.Message.Contains("IX_ManufacturerLocations_ManufacturerID_IsPrimary", StringComparison.Ordinal);
+    }
+
+    private static DomainValidationException PrimaryConflict()
+    {
+        return new DomainValidationException("IsPrimary", "This manufacturer already has a current primary location.");
     }
 
     private static string? NormalizeDescription(string? description)
