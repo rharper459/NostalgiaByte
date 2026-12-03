@@ -82,7 +82,7 @@ function submitForm() {
       <FormField label="DESCRIPTION" :error="errors.description || serverErrors.description">
         <textarea v-model="form.description" class="pixel-input" maxlength="2000" rows="4" />
       </FormField>
-      <FormField label="PRIMARY LOCATION" :error="errors.isPrimary || serverErrors.isPrimary">
+      <FormField label="PRIMARY LOCATION" inline :error="errors.isPrimary || serverErrors.isPrimary">
         <input v-model="form.isPrimary" type="checkbox">
       </FormField>
     </div>

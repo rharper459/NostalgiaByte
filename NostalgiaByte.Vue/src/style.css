@@ -891,6 +891,18 @@ input:focus-visible,
   grid-column: 1 / -1;
 }
 
+.resource-form__field--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.resource-form__field--inline > .field-error {
+  order: 2;
+  flex-basis: 100%;
+}
+
 .resource-form .pixel-input,
 .resource-form select,
 .resource-form textarea {
@@ -899,6 +911,40 @@ input:focus-visible,
 
 .resource-form select {
   appearance: auto;
+}
+
+.resource-form input[type='checkbox'] {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--neon-green-dim);
+  background: var(--crt-bg);
+  cursor: pointer;
+}
+
+.resource-form input[type='checkbox']::before {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  box-sizing: border-box;
+  width: 6px;
+  height: 10px;
+  border: solid var(--crt-bg);
+  border-width: 0 3px 3px 0;
+  content: '';
+  transform: rotate(45deg) scale(0);
+}
+
+.resource-form input[type='checkbox']:checked {
+  border-color: var(--neon-green);
+  background: var(--neon-green);
+}
+
+.resource-form input[type='checkbox']:checked::before {
+  transform: rotate(45deg) scale(1);
 }
 
 .resource-form input[type='date'] {
