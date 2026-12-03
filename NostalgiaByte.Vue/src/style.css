@@ -783,6 +783,53 @@ input:focus-visible,
   font-size: 8px;
 }
 
+.manufacturer-delete-tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.manufacturer-delete-tooltip--blocked {
+  cursor: help;
+}
+
+.manufacturer-delete-tooltip--blocked:focus-visible {
+  outline: 2px solid var(--neon-gold);
+  outline-offset: 3px;
+}
+
+.manufacturer-delete-tooltip--blocked .pixel-btn {
+  cursor: help;
+}
+
+.manufacturer-delete-tooltip__text {
+  position: fixed;
+  top: var(--manufacturer-tooltip-top, -999px);
+  left: var(--manufacturer-tooltip-left, -999px);
+  z-index: 3;
+  width: min(280px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border: 2px solid var(--neon-gold);
+  background: var(--cabinet-bg);
+  box-shadow: 3px 3px 0 #8a4b00;
+  color: var(--neon-gold);
+  font-family: var(--pixel-body);
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 120ms steps(2), transform 120ms steps(2);
+}
+
+.manufacturer-delete-tooltip:hover .manufacturer-delete-tooltip__text,
+.manufacturer-delete-tooltip:focus-visible .manufacturer-delete-tooltip__text {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .pixel-btn--danger {
   color: var(--neon-red) !important;
   border-color: var(--neon-red) !important;

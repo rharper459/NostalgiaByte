@@ -75,5 +75,14 @@ public sealed class ManufacturersController(IManufacturerService service) : Cont
         {
             return NotFound();
         }
+        catch (ManufacturerDeletionConflictException exception)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Title = "Manufacturer has active consoles",
+                Detail = exception.Message,
+                Status = StatusCodes.Status409Conflict
+            });
+        }
     }
 }

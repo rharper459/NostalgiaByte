@@ -50,7 +50,7 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task<ManufacturerDeletionResult> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var manufacturer = await dbContext.Manufacturers
             .SingleOrDefaultAsync(
@@ -59,14 +59,24 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
 
         if (manufacturer is null)
         {
-            return false;
+            return new(ManufacturerDeletionStatus.NotFound, 0);
+        }
+
+        var activeConsoleCount = await dbContext.GameConsoles
+            .CountAsync(
+                console => console.ManufacturerID == id && console.DeletedAtUtc == null,
+                cancellationToken);
+
+        if (activeConsoleCount > 0)
+        {
+            return new(ManufacturerDeletionStatus.HasActiveConsoles, activeConsoleCount);
         }
 
         var deletedAtUtc = DateTime.UtcNow;
         manufacturer.DeletedAtUtc = deletedAtUtc;
         manufacturer.UpdatedAtUtc = deletedAtUtc;
         await dbContext.SaveChangesAsync(cancellationToken);
-        return true;
+        return new(ManufacturerDeletionStatus.Deleted, 0);
     }
 
     private IQueryable<ManufacturerReadModel> QueryWithConsoleCount(int? id = null)

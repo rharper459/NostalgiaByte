@@ -45,6 +45,46 @@ function formatConsoleCount(value) {
   return new Intl.NumberFormat('en-GB').format(value ?? 0)
 }
 
+const deleteBlockedMessage = 'DELETE DISABLED. REMOVE OR REASSIGN THIS MANUFACTURER\'S CONSOLES FIRST.'
+
+function hasActiveConsoles(manufacturer) {
+  return Number(manufacturer.totalConsolesCount) > 0
+}
+
+function deleteTooltipId(manufacturer) {
+  return `manufacturer-delete-help-${manufacturer.id}`
+}
+
+function positionDeleteTooltip(event) {
+  const trigger = event.currentTarget
+  const tooltip = trigger.querySelector('.manufacturer-delete-tooltip__text')
+  const triggerRect = trigger.getBoundingClientRect()
+  const containingBlock = trigger.closest('.screen-frame')
+  const containingBlockRect = containingBlock?.getBoundingClientRect()
+  const tooltipWidth = Math.min(280, window.innerWidth - 48)
+  const tooltipHeight = tooltip?.getBoundingClientRect().height ?? 72
+  const top = triggerRect.bottom + 10 + tooltipHeight <= window.innerHeight
+    ? triggerRect.bottom + 10
+    : triggerRect.top - tooltipHeight - 10
+  const left = Math.min(
+    Math.max(24, triggerRect.right - tooltipWidth),
+    window.innerWidth - tooltipWidth - 24,
+  )
+
+  trigger.style.setProperty(
+    '--manufacturer-tooltip-left',
+    `${left - (containingBlockRect?.left ?? 0)}px`,
+  )
+  trigger.style.setProperty(
+    '--manufacturer-tooltip-top',
+    `${Math.max(24, top) - (containingBlockRect?.top ?? 0)}px`,
+  )
+}
+
+function dismissDeleteTooltip(event) {
+  event.currentTarget.blur()
+}
+
 const {
   sortedItems: sortedManufacturers,
   toggleSort,
@@ -123,8 +163,34 @@ const {
             >
               EDIT
             </PixelButton>
+            <span
+              v-if="canDelete && hasActiveConsoles(manufacturer)"
+              class="manufacturer-delete-tooltip manufacturer-delete-tooltip--blocked"
+              tabindex="0"
+              :aria-describedby="deleteTooltipId(manufacturer)"
+              @click.stop="dismissDeleteTooltip"
+              @keydown.stop
+              @mouseenter="positionDeleteTooltip"
+              @focusin="positionDeleteTooltip"
+              @mouseleave="dismissDeleteTooltip"
+            >
+              <PixelButton
+                variant="secondary"
+                class="pixel-btn--danger"
+                :disabled="true"
+              >
+                DELETE
+              </PixelButton>
+              <span
+                :id="deleteTooltipId(manufacturer)"
+                class="manufacturer-delete-tooltip__text"
+                role="tooltip"
+              >
+                {{ deleteBlockedMessage }}
+              </span>
+            </span>
             <PixelButton
-              v-if="canDelete"
+              v-else-if="canDelete"
               variant="secondary"
               class="pixel-btn--danger"
               :disabled="busy"

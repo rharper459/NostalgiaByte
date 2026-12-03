@@ -59,9 +59,16 @@ internal sealed class ManufacturerService(IManufacturerRepository repository) : 
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
     {
-        if (!await repository.DeleteAsync(id, cancellationToken))
+        var result = await repository.DeleteAsync(id, cancellationToken);
+
+        if (result.Status == ManufacturerDeletionStatus.NotFound)
         {
             throw new KeyNotFoundException($"Manufacturer '{id}' was not found.");
+        }
+
+        if (result.Status == ManufacturerDeletionStatus.HasActiveConsoles)
+        {
+            throw new ManufacturerDeletionConflictException(id, result.ActiveConsoleCount);
         }
     }
 
@@ -95,3 +102,6 @@ internal sealed class ManufacturerService(IManufacturerRepository repository) : 
             manufacturer.UpdatedAtUtc);
     }
 }
+
+internal sealed class ManufacturerDeletionConflictException(int manufacturerId, int activeConsoleCount)
+    : Exception($"Manufacturer '{manufacturerId}' cannot be deleted while it has {activeConsoleCount} active console(s). Delete or reassign the consoles first.");

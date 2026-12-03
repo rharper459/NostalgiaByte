@@ -3,6 +3,17 @@ using NostalgiaByte.DAL.ReadModels;
 
 namespace NostalgiaByte.DAL.Repositories;
 
+public enum ManufacturerDeletionStatus
+{
+    NotFound,
+    HasActiveConsoles,
+    Deleted
+}
+
+public readonly record struct ManufacturerDeletionResult(
+    ManufacturerDeletionStatus Status,
+    int ActiveConsoleCount);
+
 public interface IManufacturerRepository
 {
     Task<IReadOnlyList<ManufacturerReadModel>> GetAllAsync(
@@ -20,5 +31,5 @@ public interface IManufacturerRepository
 
     Task UpdateAsync(Manufacturer manufacturer, CancellationToken cancellationToken);
 
-    Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
+    Task<ManufacturerDeletionResult> DeleteAsync(int id, CancellationToken cancellationToken);
 }
