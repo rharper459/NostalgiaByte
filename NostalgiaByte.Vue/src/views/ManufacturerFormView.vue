@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import Swal from 'sweetalert2'
 import { getGameConsoles } from '../api/gameConsoles.js'
 import {
   createEmptyManufacturer,
@@ -15,6 +14,8 @@ const router = useRouter()
 const {
   loading,
   error,
+  fieldErrors,
+  clearError,
   fetchManufacturer,
   updateManufacturer,
   createManufacturer,
@@ -23,17 +24,6 @@ const record = ref(createEmptyManufacturer())
 const consoles = ref([])
 const ready = ref(!route.params.id)
 const isEdit = computed(() => !!route.params.id)
-
-async function showError(title) {
-  await Swal.fire({
-    title,
-    text: error.value ?? 'The request could not be completed.',
-    icon: 'error',
-    background: '#120824',
-    color: '#f0f7f2',
-    confirmButtonColor: '#ff4757',
-  })
-}
 
 async function loadForm() {
   if (!isEdit.value) return
@@ -49,7 +39,6 @@ async function loadForm() {
   } catch {
     error.value ??= 'The console archive could not be loaded.'
     ready.value = false
-    await showError('COULD NOT LOAD RECORD')
   }
 }
 
@@ -63,7 +52,7 @@ async function saveRecord(data) {
 
     await router.push({ name: 'manufacturers' })
   } catch {
-    await showError('COULD NOT SAVE RECORD')
+    return
   }
 }
 
@@ -101,9 +90,11 @@ onMounted(loadForm)
       v-if="ready"
       :model-value="record"
       :consoles="consoles"
+      :server-errors="fieldErrors"
       :loading="loading"
       :mode="isEdit ? 'edit' : 'create'"
       @submit="saveRecord"
+      @clear-server-errors="clearError"
       @cancel="cancel"
     />
   </div>

@@ -38,7 +38,7 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         CancellationToken cancellationToken)
     {
         await dbContext.Manufacturers.AddAsync(manufacturer, cancellationToken);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await UniqueConstraintSave.SaveAsync(dbContext, "IX_Manufacturers_Name", PersistenceConflict.ManufacturerName, cancellationToken);
         return manufacturer;
     }
 
@@ -47,7 +47,7 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         CancellationToken cancellationToken)
     {
         dbContext.Manufacturers.Update(manufacturer);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await UniqueConstraintSave.SaveAsync(dbContext, "IX_Manufacturers_Name", PersistenceConflict.ManufacturerName, cancellationToken);
     }
 
     public async Task<ManufacturerDeletionResult> DeleteAsync(int id, CancellationToken cancellationToken)

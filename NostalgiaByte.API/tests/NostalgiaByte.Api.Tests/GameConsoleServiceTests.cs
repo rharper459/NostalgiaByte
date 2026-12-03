@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using NostalgiaByte.Api.Contracts.GameConsole;
+using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.Api.Services;
 using NostalgiaByte.DAL.Data;
 using NostalgiaByte.DAL.ReadModels;
@@ -61,7 +62,7 @@ public sealed class GameConsoleServiceTests
         var consoles = new Mock<IGameConsoleRepository>();
         var service = new GameConsoleService(consoles.Object, Mock.Of<IManufacturerRepository>());
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() => service.GetByIdAsync(42, default));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.GetByIdAsync(42, default));
     }
 
     [Fact]
@@ -105,7 +106,7 @@ public sealed class GameConsoleServiceTests
         var consoles = new Mock<IGameConsoleRepository>();
         var service = new GameConsoleService(consoles.Object, Mock.Of<IManufacturerRepository>());
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() => service.UpdateAsync(42, new UpdateGameConsoleRequest(), default));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.UpdateAsync(42, new UpdateGameConsoleRequest(), default));
 
         consoles.Verify(repository => repository.UpdateAsync(It.IsAny<GameConsole>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -121,6 +122,6 @@ public sealed class GameConsoleServiceTests
 
         var exception = await Record.ExceptionAsync(() => service.DeleteAsync(42, default));
 
-        Assert.Equal(deleted ? null : typeof(KeyNotFoundException), exception?.GetType());
+        Assert.Equal(deleted ? null : typeof(ResourceNotFoundException), exception?.GetType());
     }
 }

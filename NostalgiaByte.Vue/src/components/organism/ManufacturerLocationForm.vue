@@ -8,10 +8,11 @@ const props = defineProps({
   modelValue: { type: Object, required: true },
   manufacturers: { type: Array, required: true },
   locations: { type: Array, default: () => [] },
+  serverErrors: { type: Object, default: () => ({}) },
   loading: Boolean,
   mode: { type: String, default: 'create' },
 })
-const emit = defineEmits(['submit', 'cancel'])
+const emit = defineEmits(['submit', 'cancel', 'clear-server-errors'])
 const form = reactive({})
 const errors = reactive({})
 
@@ -54,33 +55,33 @@ function submitForm() {
 </script>
 
 <template>
-  <form class="resource-form" novalidate @submit.prevent="submitForm">
+  <form class="resource-form" novalidate @submit.prevent="submitForm" @input="emit('clear-server-errors')" @change="emit('clear-server-errors')">
     <div class="resource-form__grid">
-      <FormField label="MANUFACTURER *" :error="errors.manufacturerID">
+      <FormField label="MANUFACTURER *" :error="errors.manufacturerID || serverErrors.manufacturerID">
         <select v-model="form.manufacturerID" class="pixel-input" required>
           <option value="" disabled>SELECT MANUFACTURER</option>
           <option v-for="manufacturer in manufacturers" :key="manufacturer.id" :value="manufacturer.id">{{ manufacturer.name }}</option>
         </select>
       </FormField>
-      <FormField label="LOCATION NAME *" :error="errors.name">
+      <FormField label="LOCATION NAME *" :error="errors.name || serverErrors.name">
         <PixelInput id="location-name" v-model="form.name" maxlength="200" required />
       </FormField>
-      <FormField label="LATITUDE *" :error="errors.latitude">
+      <FormField label="LATITUDE *" :error="errors.latitude || serverErrors.latitude">
         <PixelInput id="location-latitude" v-model="form.latitude" type="number" min="-90" max="90" step="any" required />
       </FormField>
-      <FormField label="LONGITUDE *" :error="errors.longitude">
+      <FormField label="LONGITUDE *" :error="errors.longitude || serverErrors.longitude">
         <PixelInput id="location-longitude" v-model="form.longitude" type="number" min="-180" max="180" step="any" required />
       </FormField>
-      <FormField label="VALID FROM">
+      <FormField label="VALID FROM" :error="errors.validFromDate || serverErrors.validFromDate">
         <PixelInput id="location-valid-from" v-model="form.validFromDate" type="date" />
       </FormField>
-      <FormField label="VALID TO" :error="errors.validToDate">
+      <FormField label="VALID TO" :error="errors.validToDate || serverErrors.validToDate">
         <PixelInput id="location-valid-to" v-model="form.validToDate" type="date" />
       </FormField>
-      <FormField label="DESCRIPTION" :error="errors.description">
+      <FormField label="DESCRIPTION" :error="errors.description || serverErrors.description">
         <textarea v-model="form.description" class="pixel-input" maxlength="2000" rows="4" />
       </FormField>
-      <FormField label="PRIMARY LOCATION" :error="errors.isPrimary">
+      <FormField label="PRIMARY LOCATION" :error="errors.isPrimary || serverErrors.isPrimary">
         <input v-model="form.isPrimary" type="checkbox">
       </FormField>
     </div>

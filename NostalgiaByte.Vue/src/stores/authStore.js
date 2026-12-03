@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { parseApiError } from '../api/errors'
 import {
   fetchCsrfToken,
   getCurrentUser,
@@ -48,7 +49,7 @@ export const useAuthStore = defineStore('auth', {
       } catch (error) {
         this.error = error.response?.status === 401
           ? 'Invalid editor credentials.'
-          : 'The authentication service is unavailable.'
+          : parseApiError(error).message
         throw error
       } finally {
         this.loading = false

@@ -36,7 +36,7 @@ internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IG
         CancellationToken cancellationToken)
     {
         await dbContext.GameConsoles.AddAsync(console, cancellationToken);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await UniqueConstraintSave.SaveAsync(dbContext, "IX_GameConsoles_Name", PersistenceConflict.ConsoleName, cancellationToken);
         return console;
     }
 
@@ -45,7 +45,7 @@ internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IG
         CancellationToken cancellationToken)
     {
         dbContext.GameConsoles.Update(console);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await UniqueConstraintSave.SaveAsync(dbContext, "IX_GameConsoles_Name", PersistenceConflict.ConsoleName, cancellationToken);
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)

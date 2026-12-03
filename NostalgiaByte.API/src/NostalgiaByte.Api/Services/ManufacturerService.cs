@@ -20,7 +20,7 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
         CancellationToken cancellationToken)
     {
         var manufacturer = await repository.GetByIdAsync(id, cancellationToken)
-            ?? throw new KeyNotFoundException($"Manufacturer '{id}' was not found.");
+            ?? throw new ResourceNotFoundException($"Manufacturer '{id}' was not found.");
 
         return ToResponse(manufacturer);
     }
@@ -48,7 +48,7 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
         CancellationToken cancellationToken)
     {
         var manufacturer = await repository.GetByIdForUpdateAsync(id, cancellationToken)
-            ?? throw new KeyNotFoundException($"Manufacturer '{id}' was not found.");
+            ?? throw new ResourceNotFoundException($"Manufacturer '{id}' was not found.");
 
         ValidateDates(request.FoundedDate, request.NoLongerActiveDate);
         if (await consoles.HasReleaseBeforeAsync(id, request.FoundedDate, cancellationToken))
@@ -69,7 +69,7 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
 
         if (result.Status == ManufacturerDeletionStatus.NotFound)
         {
-            throw new KeyNotFoundException($"Manufacturer '{id}' was not found.");
+            throw new ResourceNotFoundException($"Manufacturer '{id}' was not found.");
         }
 
         if (result.Status == ManufacturerDeletionStatus.HasActiveConsoles)

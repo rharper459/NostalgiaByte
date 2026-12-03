@@ -100,19 +100,22 @@ public sealed class DomainValidationTests
     public async Task LocationRulesAreValidatedOnCreateAndUpdate(bool update, bool duplicatePrimary)
     {
         locations.Setup(repository => repository.HasCurrentPrimaryAsync(1, It.IsAny<int?>(), It.IsAny<CancellationToken>())).ReturnsAsync(duplicatePrimary);
-        var service = new ManufacturerLocationService(locations.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
         var validTo = duplicatePrimary ? (DateTime?)null : Founded.AddDays(-1);
-        var exception = await Assert.ThrowsAsync<DomainValidationException>(() => update
+        var exception = await Record.ExceptionAsync(() => update
             ? service.UpdateAsync(1, new UpdateManufacturerLocationRequest { Name = "Office", ManufacturerID = 1, IsPrimary = duplicatePrimary, ValidFromDate = Founded, ValidToDate = validTo }, default)
             : service.CreateAsync(new CreateManufacturerLocationRequest { Name = "Office", ManufacturerID = 1, IsPrimary = duplicatePrimary, ValidFromDate = Founded, ValidToDate = validTo }, default));
-        Assert.Equal(duplicatePrimary ? "IsPrimary" : "ValidToDate", exception.Field);
+        if (duplicatePrimary)
+            Assert.Equal("IsPrimary", Assert.IsType<ResourceConflictException>(exception).Field);
+        else
+            Assert.Equal("ValidToDate", Assert.IsType<DomainValidationException>(exception).Field);
     }
 
     [Fact]
     public async Task SameDayDatesAndHistoricalPrimaryAreAllowed()
     {
         locations.Setup(repository => repository.HasCurrentPrimaryAsync(1, It.IsAny<int?>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var service = new ManufacturerLocationService(locations.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
         await service.CreateAsync(new CreateManufacturerLocationRequest { Name = "Old office", ManufacturerID = 1, IsPrimary = true, ValidFromDate = Founded, ValidToDate = Founded }, default);
         locations.Verify(repository => repository.CreateAsync(It.IsAny<ManufacturerLocation>(), It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -120,7 +123,7 @@ public sealed class DomainValidationTests
     [Fact]
     public async Task UpdatingPrimaryExcludesThatLocationFromTheDuplicateCheck()
     {
-        var service = new ManufacturerLocationService(locations.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
         await service.UpdateAsync(1, new UpdateManufacturerLocationRequest { Name = "Office", ManufacturerID = 1, IsPrimary = true }, default);
         locations.Verify(repository => repository.HasCurrentPrimaryAsync(1, 1, It.IsAny<CancellationToken>()), Times.Once);
     }

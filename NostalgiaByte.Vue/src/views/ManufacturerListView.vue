@@ -116,13 +116,13 @@ onMounted(() => {
       <PixelButton v-if="isEditor" to="/manufacturers/new" variant="primary">ADD MANUFACTURER</PixelButton>
     </div>
 
-    <div v-if="loading" class="empty-panel" role="status">
-      <strong>LOADING ARCHIVE...</strong>
-    </div>
-
-    <div v-else-if="error" class="error-panel" role="alert">
+    <div v-if="error" class="error-panel" role="alert">
       <strong>ARCHIVE ERROR</strong>
       <p>{{ error }}</p>
+    </div>
+
+    <div v-if="loading" class="empty-panel" role="status">
+      <strong>LOADING ARCHIVE...</strong>
     </div>
 
     <DataTable
@@ -148,7 +148,7 @@ onMounted(() => {
       </template>
     </DataTable>
 
-    <div v-else class="empty-panel">
+    <div v-else-if="!error" class="empty-panel">
       <strong>{{ searchTerm ? 'NO MATCHING RECORDS' : 'NO MANUFACTURERS FOUND' }}</strong>
       <p>{{ searchTerm ? 'TRY ANOTHER SEARCH TERM.' : 'ADD THE FIRST MANUFACTURER TO THE ARCHIVE.' }}</p>
     </div>

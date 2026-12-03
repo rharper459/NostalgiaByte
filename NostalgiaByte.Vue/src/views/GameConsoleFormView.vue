@@ -15,6 +15,8 @@ const {
   manufacturersLoading,
   loading,
   error,
+  fieldErrors,
+  clearError,
   fetchManufacturers,
   fetchGameConsole,
   updateGameConsole,
@@ -86,9 +88,11 @@ onMounted(loadForm)
       v-if="ready"
       :model-value="record"
       :manufacturers="manufacturers"
+      :server-errors="fieldErrors"
       :loading="loading"
       :mode="isEdit ? 'edit' : 'create'"
       @submit="saveRecord"
+      @clear-server-errors="clearError"
       @cancel="cancel"
     />
   </div>

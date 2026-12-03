@@ -6,6 +6,7 @@ import {
   getManufacturers,
   updateManufacturer as updateManufacturerRequest,
 } from '@/api/manufacturers.js'
+import { useRequestError } from './useRequestError.js'
 
 export function createEmptyManufacturer() {
   return {
@@ -19,25 +20,20 @@ export function createEmptyManufacturer() {
   }
 }
 
-function getErrorMessage(error) {
-  return error.response?.data?.detail
-    ?? error.response?.data?.title
-    ?? 'The manufacturer archive could not complete that request.'
-}
-
 export function useManufacturers() {
   const items = ref([])
   const loading = ref(false)
-  const error = ref(null)
+  const { error, fieldErrors, clearError, setError } = useRequestError()
 
   async function fetchManufacturers() {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       items.value = await getManufacturers()
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
+      throw requestError
     } finally {
       loading.value = false
     }
@@ -45,12 +41,12 @@ export function useManufacturers() {
 
   async function fetchManufacturer(id) {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       return await getManufacturerRequest(id)
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -59,14 +55,14 @@ export function useManufacturers() {
 
   async function createManufacturer(data) {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       const created = await createManufacturerRequest(data)
       items.value.push(created)
       return created
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -75,7 +71,7 @@ export function useManufacturers() {
 
   async function updateManufacturer(id, data) {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       await updateManufacturerRequest(id, data)
@@ -92,7 +88,7 @@ export function useManufacturers() {
 
       return updated
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -101,13 +97,13 @@ export function useManufacturers() {
 
   async function deleteManufacturer(id) {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       await deleteManufacturerRequest(id)
       items.value = items.value.filter((item) => item.id !== Number(id))
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -118,6 +114,8 @@ export function useManufacturers() {
     items,
     loading,
     error,
+    fieldErrors,
+    clearError,
     fetchManufacturers,
     fetchManufacturer,
     createManufacturer,

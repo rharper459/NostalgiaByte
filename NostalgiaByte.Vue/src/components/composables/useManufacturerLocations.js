@@ -7,6 +7,7 @@ import {
   updateManufacturerLocation as updateRequest,
   deleteManufacturerLocation as deleteRequest,
 } from '@/api/manufacturerLocations.js'
+import { useRequestError } from './useRequestError.js'
 
 export function createEmptyManufacturerLocation() {
   return {
@@ -25,17 +26,15 @@ export function useManufacturerLocations() {
   const items = ref([])
   const manufacturers = ref([])
   const loading = ref(false)
-  const error = ref(null)
+  const { error, fieldErrors, clearError, setError } = useRequestError()
 
   async function request(action) {
     loading.value = true
-    error.value = null
+    clearError()
     try {
       return await action()
     } catch (requestError) {
-      error.value = requestError.response?.data?.detail
-        ?? requestError.response?.data?.title
-        ?? 'The location archive could not complete that request.'
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -86,7 +85,7 @@ export function useManufacturerLocations() {
   }
 
   return {
-    items, manufacturers, loading, error, manufacturerName, manufacturerConsoleCount, fetchManufacturers,
+    items, manufacturers, loading, error, fieldErrors, clearError, manufacturerName, manufacturerConsoleCount, fetchManufacturers,
     fetchManufacturerLocations, fetchManufacturerLocation, createManufacturerLocation,
     updateManufacturerLocation, deleteManufacturerLocation,
   }

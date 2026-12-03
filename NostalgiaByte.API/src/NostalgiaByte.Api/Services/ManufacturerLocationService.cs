@@ -1,5 +1,3 @@
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 using NostalgiaByte.Api.Contracts.ManufacturerLocation;
 using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.DAL.Repositories;
@@ -7,7 +5,7 @@ using NostalgiaByte.DAO;
 
 namespace NostalgiaByte.Api.Services;
 
-internal sealed class ManufacturerLocationService(IManufacturerLocationRepository repository) : IManufacturerLocationService
+internal sealed class ManufacturerLocationService(IManufacturerLocationRepository repository, IManufacturerRepository manufacturers) : IManufacturerLocationService
 {
     public async Task<IReadOnlyList<ManufacturerLocationResponse>> GetAllAsync(
         CancellationToken cancellationToken)
@@ -21,7 +19,7 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         CancellationToken cancellationToken)
     {
         var location = await repository.GetByIdAsync(id, cancellationToken)
-            ?? throw new KeyNotFoundException($"Manufacturer location '{id}' was not found.");
+            ?? throw new ResourceNotFoundException($"Manufacturer location '{id}' was not found.");
 
         return ToResponse(location);
     }
@@ -43,14 +41,7 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
             Description = NormalizeDescription(request.Description)
         };
 
-        try
-        {
-            await repository.CreateAsync(location, cancellationToken);
-        }
-        catch (DbUpdateException exception) when (IsPrimaryConflict(exception))
-        {
-            throw PrimaryConflict();
-        }
+        await repository.CreateAsync(location, cancellationToken);
         return ToResponse(location);
     }
 
@@ -60,7 +51,7 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         CancellationToken cancellationToken)
     {
         var location = await repository.GetByIdAsync(id, cancellationToken)
-            ?? throw new KeyNotFoundException($"Manufacturer location '{id}' was not found.");
+            ?? throw new ResourceNotFoundException($"Manufacturer location '{id}' was not found.");
 
         await ValidateAsync(request.ManufacturerID, request.IsPrimary, request.ValidFromDate, request.ValidToDate, id, cancellationToken);
         location.ManufacturerID = request.ManufacturerID;
@@ -73,42 +64,30 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         location.Description = NormalizeDescription(request.Description);
         location.UpdatedAtUtc = DateTime.UtcNow;
 
-        try
-        {
-            await repository.UpdateAsync(location, cancellationToken);
-        }
-        catch (DbUpdateException exception) when (IsPrimaryConflict(exception))
-        {
-            throw PrimaryConflict();
-        }
+        await repository.UpdateAsync(location, cancellationToken);
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
     {
         if (!await repository.DeleteAsync(id, cancellationToken))
         {
-            throw new KeyNotFoundException($"Manufacturer location '{id}' was not found.");
+            throw new ResourceNotFoundException($"Manufacturer location '{id}' was not found.");
         }
     }
 
     private async Task ValidateAsync(int manufacturerId, bool isPrimary, DateTime? validFromDate, DateTime? validToDate, int? exceptId, CancellationToken cancellationToken)
     {
+        if (await manufacturers.GetByIdAsync(manufacturerId, cancellationToken) is null)
+            throw new DomainValidationException("ManufacturerID", "Select an existing manufacturer.");
         if (validFromDate.HasValue && validToDate.HasValue && validToDate.Value.Date < validFromDate.Value.Date)
             throw new DomainValidationException("ValidToDate", "Location end date cannot be before its start date.");
         if (isPrimary && !validToDate.HasValue && await repository.HasCurrentPrimaryAsync(manufacturerId, exceptId, cancellationToken))
             throw PrimaryConflict();
     }
 
-    private static bool IsPrimaryConflict(DbUpdateException exception)
+    private static ResourceConflictException PrimaryConflict()
     {
-        return exception.InnerException is SqlException sqlException &&
-            (sqlException.Number == 2601 || sqlException.Number == 2627) &&
-            sqlException.Message.Contains("IX_ManufacturerLocations_ManufacturerID_IsPrimary", StringComparison.Ordinal);
-    }
-
-    private static DomainValidationException PrimaryConflict()
-    {
-        return new DomainValidationException("IsPrimary", "This manufacturer already has a current primary location.");
+        return new ResourceConflictException("primary_location_exists", "IsPrimary", "This manufacturer already has a current primary location.");
     }
 
     private static string? NormalizeDescription(string? description)

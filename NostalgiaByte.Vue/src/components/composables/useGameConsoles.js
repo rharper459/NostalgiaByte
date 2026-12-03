@@ -7,6 +7,7 @@ import {
   updateGameConsole as updateGameConsoleRequest,
 } from '@/api/gameConsoles.js'
 import { getManufacturers } from '@/api/manufacturers.js'
+import { useRequestError } from './useRequestError.js'
 
 export function createEmptyGameConsole() {
   return {
@@ -22,18 +23,12 @@ export function createEmptyGameConsole() {
   }
 }
 
-function getErrorMessage(error) {
-  return error.response?.data?.detail
-    ?? error.response?.data?.title
-    ?? 'The console archive could not complete that request.'
-}
-
 export function useGameConsoles() {
   const items = ref([])
   const manufacturers = ref([])
   const loading = ref(false)
   const manufacturersLoading = ref(false)
-  const error = ref(null)
+  const { error, fieldErrors, clearError, setError } = useRequestError()
 
   function manufacturerById(id) {
     return manufacturers.value.find((manufacturer) => manufacturer.id === Number(id))
@@ -41,12 +36,13 @@ export function useGameConsoles() {
 
   async function fetchGameConsoles() {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       items.value = await getGameConsoles()
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
+      throw requestError
     } finally {
       loading.value = false
     }
@@ -54,12 +50,12 @@ export function useGameConsoles() {
 
   async function fetchGameConsole(id) {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       return await getGameConsoleRequest(id)
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -68,12 +64,12 @@ export function useGameConsoles() {
 
   async function fetchManufacturers() {
     manufacturersLoading.value = true
-    error.value = null
+    clearError()
 
     try {
       manufacturers.value = await getManufacturers()
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       manufacturersLoading.value = false
@@ -82,14 +78,14 @@ export function useGameConsoles() {
 
   async function createGameConsole(data) {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       const created = await createGameConsoleRequest(data)
       items.value.push(created)
       return created
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -98,7 +94,7 @@ export function useGameConsoles() {
 
   async function updateGameConsole(id, data) {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       await updateGameConsoleRequest(id, data)
@@ -115,7 +111,7 @@ export function useGameConsoles() {
 
       return updated
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -124,13 +120,13 @@ export function useGameConsoles() {
 
   async function deleteGameConsole(id) {
     loading.value = true
-    error.value = null
+    clearError()
 
     try {
       await deleteGameConsoleRequest(id)
       items.value = items.value.filter((item) => item.id !== Number(id))
     } catch (requestError) {
-      error.value = getErrorMessage(requestError)
+      setError(requestError)
       throw requestError
     } finally {
       loading.value = false
@@ -143,6 +139,8 @@ export function useGameConsoles() {
     loading,
     manufacturersLoading,
     error,
+    fieldErrors,
+    clearError,
     manufacturerById,
     fetchGameConsoles,
     fetchGameConsole,

@@ -41,7 +41,7 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
         CancellationToken cancellationToken)
     {
         await dbContext.ManufacturerLocations.AddAsync(location, cancellationToken);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await UniqueConstraintSave.SaveAsync(dbContext, "IX_ManufacturerLocations_ManufacturerID_IsPrimary", PersistenceConflict.PrimaryLocation, cancellationToken);
         return location;
     }
 
@@ -50,7 +50,7 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
         CancellationToken cancellationToken)
     {
         dbContext.ManufacturerLocations.Update(location);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await UniqueConstraintSave.SaveAsync(dbContext, "IX_ManufacturerLocations_ManufacturerID_IsPrimary", PersistenceConflict.PrimaryLocation, cancellationToken);
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)

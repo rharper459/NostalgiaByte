@@ -23,14 +23,7 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
         int id,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            return Ok(await service.GetByIdAsync(id, cancellationToken));
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
+        return Ok(await service.GetByIdAsync(id, cancellationToken));
     }
 
     [HttpPost]
@@ -50,15 +43,8 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
         UpdateGameConsoleRequest request,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            await service.UpdateAsync(id, request, cancellationToken);
-            return NoContent();
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
+        await service.UpdateAsync(id, request, cancellationToken);
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]
@@ -67,14 +53,7 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
         int id,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            await service.DeleteAsync(id, cancellationToken);
-            return NoContent();
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
+        await service.DeleteAsync(id, cancellationToken);
+        return NoContent();
     }
 }

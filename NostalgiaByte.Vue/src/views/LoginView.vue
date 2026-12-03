@@ -12,7 +12,7 @@ const route = useRoute()
 const router = useRouter()
 const email = ref('')
 const password = ref('')
-const validationError = ref('')
+const validationError = ref(route.query.reason === 'unavailable' ? 'THE AUTHENTICATION SERVICE IS UNAVAILABLE.' : '')
 
 async function submit() {
   validationError.value = ''

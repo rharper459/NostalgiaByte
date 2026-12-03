@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +14,9 @@ var seedOptions = SeedCommandParser.Parse(args);
 var builder = WebApplication.CreateBuilder(seedOptions is null ? args : []);
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails(options =>
+	options.CustomizeProblemDetails = context => context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddHealthChecks();
 builder.Services.AddDataAccess(builder.Configuration);
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -107,43 +109,10 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseCors("VueClient");
-app.Use(async (context, next) =>
-{
-	try
-	{
-		await next();
-	}
-	catch (DomainValidationException exception)
-	{
-		context.Response.StatusCode = StatusCodes.Status400BadRequest;
-		await context.Response.WriteAsJsonAsync(new Microsoft.AspNetCore.Mvc.ValidationProblemDetails(
-			new Dictionary<string, string[]> { [exception.Field] = [exception.Message] })
-		{
-			Status = StatusCodes.Status400BadRequest,
-			Detail = exception.Message
-		});
-	}
-});
+app.UseApiErrorHandling();
 app.UseAuthentication();
 app.UseAuthorization();
-app.Use(async (context, next) =>
-{
-	if (!HttpMethods.IsGet(context.Request.Method) &&
-		!HttpMethods.IsHead(context.Request.Method) &&
-		!HttpMethods.IsOptions(context.Request.Method) &&
-		!HttpMethods.IsTrace(context.Request.Method))
-	{
-		var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
-		if (!await antiforgery.IsRequestValidAsync(context))
-		{
-			context.Response.StatusCode = StatusCodes.Status400BadRequest;
-			await context.Response.WriteAsync("Invalid or missing antiforgery token.");
-			return;
-		}
-	}
-
-	await next();
-});
+app.UseApiAntiforgery();
 
 app.MapControllers();
 app.MapHealthChecks("/health");

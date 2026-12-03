@@ -88,13 +88,13 @@ onMounted(loadCatalog)
       @refresh="refreshCatalog"
     />
 
-    <div v-if="loading || manufacturersLoading" class="empty-panel" role="status">
-      <strong>LOADING ROM...</strong>
-    </div>
-
-    <div v-else-if="error" class="error-panel" role="alert">
+    <div v-if="error" class="error-panel" role="alert">
       <strong>COULD NOT LOAD CATALOG</strong>
       <p>{{ error }}</p>
+    </div>
+
+    <div v-if="loading || manufacturersLoading" class="empty-panel" role="status">
+      <strong>LOADING ROM...</strong>
     </div>
 
     <DataTable v-else-if="filteredConsoles.length" :items="filteredConsoles" :columns="columns"
@@ -102,7 +102,7 @@ onMounted(loadCatalog)
       <template #cell-rank="{ index }"><RankBadge :rank="index + 1" /></template>
     </DataTable>
 
-    <div v-else class="empty-panel">
+    <div v-else-if="!error" class="empty-panel">
       <strong>{{ searchTerm ? 'NO MATCHING RECORDS' : 'NO RECORDS FOUND' }}</strong>
       <p>
         {{ searchTerm

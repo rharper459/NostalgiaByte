@@ -114,7 +114,7 @@ router.beforeEach(async (to) => {
     } catch {
       return {
         name: 'login',
-        query: { redirect: to.fullPath },
+        query: { redirect: to.fullPath, reason: 'unavailable' },
       }
     }
   }

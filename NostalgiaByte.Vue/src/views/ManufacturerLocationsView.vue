@@ -47,8 +47,8 @@ onMounted(() => {
       <PixelButton to="/map" variant="secondary">VIEW MAP</PixelButton>
       <PixelButton v-if="isEditor" to="/locations/new" variant="primary">ADD LOCATION</PixelButton>
     </div>
+    <div v-if="error" class="error-panel" role="alert"><strong>ARCHIVE ERROR</strong><p>{{ error }}</p><PixelButton variant="secondary" @click="loadRecords">RETRY</PixelButton></div>
     <div v-if="loading" class="empty-panel" role="status"><strong>LOADING LOCATIONS...</strong></div>
-    <div v-else-if="error" class="error-panel" role="alert"><strong>ARCHIVE ERROR</strong><p>{{ error }}</p><PixelButton variant="secondary" @click="loadRecords">RETRY</PixelButton></div>
     <DataTable
       v-else-if="items.length" :items="items" :columns="columns"
       :default-sort="{ key: 'manufacturer', direction: 'asc' }" label="Manufacturer locations" :show-actions="isEditor"
@@ -58,6 +58,6 @@ onMounted(() => {
         <PixelButton variant="secondary" class="pixel-btn--danger" :disabled="loading" @click="deleteRecord(item)">DELETE</PixelButton>
       </template>
     </DataTable>
-    <div v-else class="empty-panel"><strong>NO LOCATIONS FOUND</strong></div>
+    <div v-else-if="!error" class="empty-panel"><strong>NO LOCATIONS FOUND</strong></div>
   </div>
 </template>

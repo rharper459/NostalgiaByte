@@ -120,13 +120,13 @@ onMounted(() => {
       <PixelButton v-if="isEditor" to="/consoles/new" variant="primary">ADD CONSOLE</PixelButton>
     </div>
 
-    <div v-if="loading || manufacturersLoading" class="empty-panel" role="status">
-      <strong>LOADING ARCHIVE...</strong>
-    </div>
-
-    <div v-else-if="error" class="error-panel" role="alert">
+    <div v-if="error" class="error-panel" role="alert">
       <strong>ARCHIVE ERROR</strong>
       <p>{{ error }}</p>
+    </div>
+
+    <div v-if="loading || manufacturersLoading" class="empty-panel" role="status">
+      <strong>LOADING ARCHIVE...</strong>
     </div>
 
     <DataTable
@@ -148,7 +148,7 @@ onMounted(() => {
       </template>
     </DataTable>
 
-    <div v-else class="empty-panel">
+    <div v-else-if="!error" class="empty-panel">
       <strong>{{ searchTerm ? 'NO MATCHING RECORDS' : 'NO CONSOLES FOUND' }}</strong>
       <p>{{ searchTerm ? 'TRY ANOTHER SEARCH TERM.' : 'ADD THE FIRST CONSOLE TO THE ARCHIVE.' }}</p>
     </div>

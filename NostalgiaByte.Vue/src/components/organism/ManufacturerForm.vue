@@ -12,6 +12,7 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  serverErrors: { type: Object, default: () => ({}) },
   loading: {
     type: Boolean,
     default: false,
@@ -22,7 +23,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['submit', 'cancel'])
+const emit = defineEmits(['submit', 'cancel', 'clear-server-errors'])
 const form = reactive({
   name: '',
   countryofOrigin: '',
@@ -79,21 +80,21 @@ function submitForm() {
 </script>
 
 <template>
-  <form class="resource-form" novalidate @submit.prevent="submitForm">
+  <form class="resource-form" novalidate @submit.prevent="submitForm" @input="emit('clear-server-errors')" @change="emit('clear-server-errors')">
     <div class="resource-form__grid">
-      <FormField label="MANUFACTURER NAME *" :error="errors.name">
+      <FormField label="MANUFACTURER NAME *" :error="errors.name || serverErrors.name">
         <input v-model="form.name" class="pixel-input" maxlength="100" required>
       </FormField>
 
-      <FormField label="COUNTRY OF ORIGIN *" :error="errors.countryofOrigin">
+      <FormField label="COUNTRY OF ORIGIN *" :error="errors.countryofOrigin || serverErrors.countryofOrigin">
         <input v-model="form.countryofOrigin" class="pixel-input" maxlength="100" required>
       </FormField>
 
-      <FormField label="FOUNDED DATE *" :error="errors.foundedDate">
+      <FormField label="FOUNDED DATE *" :error="errors.foundedDate || serverErrors.foundedDate">
         <input v-model="form.foundedDate" class="pixel-input" type="date" required>
       </FormField>
 
-      <FormField label="NO LONGER ACTIVE DATE" :error="errors.noLongerActiveDate">
+      <FormField label="NO LONGER ACTIVE DATE" :error="errors.noLongerActiveDate || serverErrors.noLongerActiveDate">
         <input v-model="form.noLongerActiveDate" class="pixel-input" type="date">
       </FormField>
     </div>

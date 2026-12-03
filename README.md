@@ -83,6 +83,8 @@ Sources include [Nintendo's lifetime hardware sales](https://www.nintendo.co.jp/
 
 The API uses an HttpOnly authentication cookie. Obtain an antiforgery token with `GET /api/auth/csrf`, send its `requestToken` in the `X-CSRF-TOKEN` header when posting email and password to `POST /api/auth/login`, then obtain a fresh token after signing in. Send that token on every POST, PUT, PATCH, or DELETE, including `POST /api/auth/logout`. `GET /api/auth/me` returns the signed-in user's roles and permissions. Login failure and unauthenticated access return 401; missing permissions return 403.
 
+API errors use Problem Details. Invalid requests return 400 with field errors where available; missing records return 404; known uniqueness and resource conflicts return 409 with a stable `code`. Unexpected errors return a generic 500 response with a trace ID for server logs. An invalid antiforgery token returns 400 with code `antiforgery_invalid`. Console names must be unique among active records; a name may be reused after its record is soft-deleted.
+
 The Vue app can use a same-origin API proxy or explicitly send credentials on cross-origin requests. The current development CORS policy allows `http://localhost:5173` only. Use HTTPS and a secure same-origin deployment outside local development. Logout clears the browser cookie; it does not revoke a copied cookie, which remains valid until its eight-hour expiry or a security-stamp change. Access revocation and permission changes are checked on each authenticated request.
 
 ## Run the Vue app
@@ -125,6 +127,10 @@ From `NostalgiaByte.API`, run:
 dotnet test tests/NostalgiaByte.Api.Tests/NostalgiaByte.Api.Tests.csproj
 ```
 
-The unit tests use xUnit and Moq. Service tests use mocked repositories, and request validation tests exercise data annotations; neither requires a database. To run one test class, add `--filter FullyQualifiedName~GameConsoleServiceTests`. If a running API locks Debug outputs on Windows, add `-c Release` to the test command.
+The tests use xUnit and Moq. Service tests use mocked repositories, request validation tests exercise data annotations, and error-pipeline tests use a temporary loopback HTTP server; none requires a database. They do not verify SQL Server constraints. To run one test class, add `--filter FullyQualifiedName~GameConsoleServiceTests`. If a running API locks Debug outputs on Windows, add `-c Release` to the test command.
 
-When adding unit tests, name them for the method, scenario, and expected result, and keep each test focused on one behavior. Cover valid values, invalid values, and relevant boundaries; use theories for related cases. Assert observable results or meaningful interactions, and keep tests independent of the database, network, and system clock. Data annotations and domain services have separate responsibilities, so test each at its own boundary. Database constraints, HTTP behavior, and authorization require separate integration tests rather than mocked unit tests. See [Microsoft's unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices).
+When adding unit tests, name them for the method, scenario, and expected result, and keep each test focused on one behavior. Cover valid values, invalid values, and relevant boundaries; use theories for related cases. Assert observable results or meaningful interactions, and keep tests independent of the database, network, and system clock. Data annotations and domain services have separate responsibilities, so test each at its own boundary. Database constraints, full endpoint behavior, and authorization require separate integration tests rather than mocked unit tests. See [Microsoft's unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices).
+
+## Run Vue tests
+
+From `NostalgiaByte.Vue`, run `npm test` for the shared API error parser tests.

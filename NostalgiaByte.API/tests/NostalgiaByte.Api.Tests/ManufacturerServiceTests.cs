@@ -64,7 +64,7 @@ public sealed class ManufacturerServiceTests
         var manufacturers = new Mock<IManufacturerRepository>();
         var service = new ManufacturerService(manufacturers.Object, Mock.Of<IGameConsoleRepository>());
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() => service.UpdateAsync(42, new UpdateManufacturerRequest(), default));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.UpdateAsync(42, new UpdateManufacturerRequest(), default));
 
         manufacturers.Verify(repository => repository.UpdateAsync(It.IsAny<Manufacturer>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -108,7 +108,7 @@ public sealed class ManufacturerServiceTests
             .ReturnsAsync(new ManufacturerDeletionResult(ManufacturerDeletionStatus.NotFound, 0));
         var service = new ManufacturerService(manufacturers.Object, Mock.Of<IGameConsoleRepository>());
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() => service.DeleteAsync(42, default));
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.DeleteAsync(42, default));
     }
 
     [Fact]

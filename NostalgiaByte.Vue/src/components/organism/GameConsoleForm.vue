@@ -12,6 +12,7 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  serverErrors: { type: Object, default: () => ({}) },
   loading: {
     type: Boolean,
     default: false,
@@ -22,7 +23,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['submit', 'cancel'])
+const emit = defineEmits(['submit', 'cancel', 'clear-server-errors'])
 const form = reactive({
   name: '',
   manufacturerID: '',
@@ -93,13 +94,13 @@ function submitForm() {
 </script>
 
 <template>
-  <form class="resource-form" novalidate @submit.prevent="submitForm">
+  <form class="resource-form" novalidate @submit.prevent="submitForm" @input="emit('clear-server-errors')" @change="emit('clear-server-errors')">
     <div class="resource-form__grid">
-      <FormField label="CONSOLE NAME *" :error="errors.name" wide>
+      <FormField label="CONSOLE NAME *" :error="errors.name || serverErrors.name" wide>
         <input v-model="form.name" class="pixel-input" maxlength="100" required>
       </FormField>
 
-      <FormField label="MANUFACTURER *" :error="errors.manufacturerID">
+      <FormField label="MANUFACTURER *" :error="errors.manufacturerID || serverErrors.manufacturerID">
         <select v-model="form.manufacturerID" class="pixel-input" required>
           <option value="" disabled>SELECT MAKER</option>
           <option v-for="manufacturer in manufacturers" :key="manufacturer.id" :value="manufacturer.id">
@@ -108,23 +109,23 @@ function submitForm() {
         </select>
       </FormField>
 
-      <FormField label="RELEASE DATE *" :error="errors.releaseDate">
+      <FormField label="RELEASE DATE *" :error="errors.releaseDate || serverErrors.releaseDate">
         <input v-model="form.releaseDate" class="pixel-input" type="date" required>
       </FormField>
 
-      <FormField label="CONSOLE GENERATION *" :error="errors.consoleGeneration">
+      <FormField label="CONSOLE GENERATION *" :error="errors.consoleGeneration || serverErrors.consoleGeneration">
         <input v-model.number="form.consoleGeneration" class="pixel-input" type="number" min="1" required>
       </FormField>
 
-      <FormField label="UNITS SOLD *" :error="errors.unitsSold">
+      <FormField label="UNITS SOLD *" :error="errors.unitsSold || serverErrors.unitsSold">
         <input v-model.number="form.unitsSold" class="pixel-input" type="number" min="0" required>
       </FormField>
 
-      <FormField label="DISCONTINUED DATE" :error="errors.discontinuedDate">
+      <FormField label="DISCONTINUED DATE" :error="errors.discontinuedDate || serverErrors.discontinuedDate">
         <input v-model="form.discontinuedDate" class="pixel-input" type="date">
       </FormField>
 
-      <FormField label="DESCRIPTION" :error="errors.description" wide>
+      <FormField label="DESCRIPTION" :error="errors.description || serverErrors.description" wide>
         <textarea v-model="form.description" class="pixel-input pixel-textarea" maxlength="1000" rows="5" />
       </FormField>
     </div>
