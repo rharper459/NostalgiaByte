@@ -1,4 +1,4 @@
-using NostalgiaByte.Api.Exceptions;
+using NostalgiaByte.Application.Exceptions;
 using NostalgiaByte.Application.Models;
 using NostalgiaByte.Application.Repositories;
 using NostalgiaByte.DAO;
