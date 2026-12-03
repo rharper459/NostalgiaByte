@@ -73,8 +73,19 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         }
 
         var deletedAtUtc = DateTime.UtcNow;
+        var locations = await dbContext.ManufacturerLocations
+            .Where(location => location.ManufacturerID == id && location.DeletedAtUtc == null)
+            .ToListAsync(cancellationToken);
+
         manufacturer.DeletedAtUtc = deletedAtUtc;
         manufacturer.UpdatedAtUtc = deletedAtUtc;
+
+        foreach (var location in locations)
+        {
+            location.DeletedAtUtc = deletedAtUtc;
+            location.UpdatedAtUtc = deletedAtUtc;
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
         return new(ManufacturerDeletionStatus.Deleted, 0);
     }
