@@ -73,11 +73,11 @@ public sealed class ManufacturerServiceTests
 
         // Assert
         Assert.Equal("Maker", result.Name);
-        Assert.Equal("Japan", result.CountryofOrigin);
+        Assert.Equal("Japan", result.CountryOfOrigin);
         Assert.True(result.IsActive);
         Assert.Equal(0, result.TotalConsolesCount);
         manufacturers.Verify(repository => repository.CreateAsync(
-            It.Is<Manufacturer>(manufacturer => manufacturer.Name == "Maker" && manufacturer.CountryofOrigin == "Japan"),
+            It.Is<Manufacturer>(manufacturer => manufacturer.Name == "Maker" && manufacturer.CountryOfOrigin == "Japan"),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -112,7 +112,7 @@ public sealed class ManufacturerServiceTests
     public async Task UpdateAsync_ValidRequest_UpdatesAndTrimsManufacturer()
     {
         // Arrange
-        var manufacturer = new Manufacturer { Id = 1, Name = "Old", CountryofOrigin = "Japan" };
+        var manufacturer = new Manufacturer { Id = 1, Name = "Old", CountryOfOrigin = "Japan" };
         manufacturers.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(manufacturer);
         var service = CreateService();
 
@@ -121,7 +121,7 @@ public sealed class ManufacturerServiceTests
 
         // Assert
         Assert.Equal("Maker", manufacturer.Name);
-        Assert.Equal("Japan", manufacturer.CountryofOrigin);
+        Assert.Equal("Japan", manufacturer.CountryOfOrigin);
         manufacturers.Verify(repository => repository.UpdateAsync(manufacturer, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -130,7 +130,7 @@ public sealed class ManufacturerServiceTests
     {
         // Arrange
         var founded = new DateTime(2000, 1, 1);
-        var manufacturer = new Manufacturer { Id = 1, Name = "Original", CountryofOrigin = "Japan" };
+        var manufacturer = new Manufacturer { Id = 1, Name = "Original", CountryOfOrigin = "Japan" };
         manufacturers.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(manufacturer);
         consoles.Setup(repository => repository.HasReleaseBeforeAsync(1, founded, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var service = CreateService();

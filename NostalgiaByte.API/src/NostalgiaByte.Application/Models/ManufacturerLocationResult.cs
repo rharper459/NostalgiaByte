@@ -2,7 +2,9 @@ namespace NostalgiaByte.Application.Models;
 
 public sealed record ManufacturerLocationResult(
     int Id,
-    int ManufacturerID,
+    int ManufacturerId,
+    string ManufacturerName,
+    int TotalConsolesCount,
     string Name,
     decimal Latitude,
     decimal Longitude,

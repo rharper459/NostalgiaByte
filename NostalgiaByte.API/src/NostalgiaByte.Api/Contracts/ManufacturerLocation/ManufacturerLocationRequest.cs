@@ -5,7 +5,7 @@ namespace NostalgiaByte.Api.Contracts.ManufacturerLocation;
 public abstract class ManufacturerLocationRequest
 {
     [Range(1, int.MaxValue)]
-    public int ManufacturerID { get; init; }
+    public int ManufacturerId { get; init; }
 
     [Required, StringLength(200)]
     public string Name { get; init; } = string.Empty;

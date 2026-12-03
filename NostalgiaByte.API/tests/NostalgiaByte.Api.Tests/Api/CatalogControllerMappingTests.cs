@@ -28,7 +28,7 @@ public sealed class CatalogControllerMappingTests
         var request = new CreateManufacturerRequest
         {
             Name = "Maker",
-            CountryofOrigin = "Japan",
+            CountryOfOrigin = "Japan",
             FoundedDate = founded,
             NoLongerActiveDate = closed
         };
@@ -55,7 +55,7 @@ public sealed class CatalogControllerMappingTests
         var request = new UpdateManufacturerRequest
         {
             Name = "Maker",
-            CountryofOrigin = "Japan",
+            CountryOfOrigin = "Japan",
             FoundedDate = founded,
             NoLongerActiveDate = closed
         };
@@ -114,7 +114,7 @@ public sealed class CatalogControllerMappingTests
         var discontinued = new DateTime(1990, 1, 1);
         var details = new GameConsoleDetails
         {
-            Name = "Console", ManufacturerID = 2, ReleaseDate = released, ConsoleGeneration = 3,
+            Name = "Console", ManufacturerId = 2, ReleaseDate = released, ConsoleGeneration = 3,
             UnitsSold = 4, Description = "Details", DiscontinuedDate = discontinued
         };
         var service = new Mock<IGameConsoleService>();
@@ -126,7 +126,7 @@ public sealed class CatalogControllerMappingTests
         var request = new CreateGameConsoleRequest
         {
             Name = "Console",
-            ManufacturerID = 2,
+            ManufacturerId = 2,
             ReleaseDate = released,
             ConsoleGeneration = 3,
             UnitsSold = 4,
@@ -151,7 +151,7 @@ public sealed class CatalogControllerMappingTests
         var discontinued = new DateTime(1990, 1, 1);
         var details = new GameConsoleDetails
         {
-            Name = "Console", ManufacturerID = 2, ReleaseDate = released, ConsoleGeneration = 3,
+            Name = "Console", ManufacturerId = 2, ReleaseDate = released, ConsoleGeneration = 3,
             UnitsSold = 4, Description = "Details", DiscontinuedDate = discontinued
         };
         var service = new Mock<IGameConsoleService>();
@@ -160,7 +160,7 @@ public sealed class CatalogControllerMappingTests
         var request = new UpdateGameConsoleRequest
         {
             Name = "Console",
-            ManufacturerID = 2,
+            ManufacturerId = 2,
             ReleaseDate = released,
             ConsoleGeneration = 3,
             UnitsSold = 4,
@@ -222,18 +222,18 @@ public sealed class CatalogControllerMappingTests
         var end = new DateTime(2000, 1, 1);
         var details = new ManufacturerLocationDetails
         {
-            ManufacturerID = 2, Name = "Office", Latitude = 3, Longitude = 4, IsPrimary = true,
+            ManufacturerId = 2, Name = "Office", Latitude = 3, Longitude = 4, IsPrimary = true,
             ValidFromDate = start, ValidToDate = end, Description = "Details"
         };
         var service = new Mock<IManufacturerLocationService>();
         service.Setup(value => value.CreateAsync(details, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ManufacturerLocationResult(1, 2, "Office", 3, 4, true, start, end, "Details", start, start));
+            .ReturnsAsync(new ManufacturerLocationResult(1, 2, "Maker", 3, "Office", 3, 4, true, start, end, "Details", start, start));
         var controller = new ManufacturerLocationsController(service.Object);
         using var cancellation = new CancellationTokenSource();
 
         var request = new CreateManufacturerLocationRequest
         {
-            ManufacturerID = 2,
+            ManufacturerId = 2,
             Name = "Office",
             Latitude = 3,
             Longitude = 4,
@@ -248,7 +248,7 @@ public sealed class CatalogControllerMappingTests
 
         // Assert
         service.Verify(value => value.CreateAsync(details, cancellation.Token), Times.Once);
-        Assert.Equal(new ManufacturerLocationResponse(1, 2, "Office", 3, 4, true, start, end, "Details", start, start),
+        Assert.Equal(new ManufacturerLocationResponse(1, 2, "Maker", 3, "Office", 3, 4, true, start, end, "Details", start, start),
             Assert.IsType<ManufacturerLocationResponse>(Assert.IsType<CreatedAtActionResult>(created.Result).Value));
     }
 
@@ -260,7 +260,7 @@ public sealed class CatalogControllerMappingTests
         var end = new DateTime(2000, 1, 1);
         var details = new ManufacturerLocationDetails
         {
-            ManufacturerID = 2, Name = "Office", Latitude = 3, Longitude = 4, IsPrimary = true,
+            ManufacturerId = 2, Name = "Office", Latitude = 3, Longitude = 4, IsPrimary = true,
             ValidFromDate = start, ValidToDate = end, Description = "Details"
         };
         var service = new Mock<IManufacturerLocationService>();
@@ -268,7 +268,7 @@ public sealed class CatalogControllerMappingTests
         using var cancellation = new CancellationTokenSource();
         var request = new UpdateManufacturerLocationRequest
         {
-            ManufacturerID = 2,
+            ManufacturerId = 2,
             Name = "Office",
             Latitude = 3,
             Longitude = 4,
@@ -292,8 +292,8 @@ public sealed class CatalogControllerMappingTests
         // Arrange
         var start = new DateTime(1900, 1, 1);
         var end = new DateTime(2000, 1, 1);
-        var result = new ManufacturerLocationResult(1, 2, "Office", 3, 4, true, start, end, "Details", start, end);
-        var expected = new ManufacturerLocationResponse(1, 2, "Office", 3, 4, true, start, end, "Details", start, end);
+        var result = new ManufacturerLocationResult(1, 2, "Maker", 3, "Office", 3, 4, true, start, end, "Details", start, end);
+        var expected = new ManufacturerLocationResponse(1, 2, "Maker", 3, "Office", 3, 4, true, start, end, "Details", start, end);
         var service = new Mock<IManufacturerLocationService>();
         service.Setup(value => value.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync([result]);
         var controller = new ManufacturerLocationsController(service.Object);
@@ -311,8 +311,8 @@ public sealed class CatalogControllerMappingTests
         // Arrange
         var start = new DateTime(1900, 1, 1);
         var end = new DateTime(2000, 1, 1);
-        var result = new ManufacturerLocationResult(1, 2, "Office", 3, 4, true, start, end, "Details", start, end);
-        var expected = new ManufacturerLocationResponse(1, 2, "Office", 3, 4, true, start, end, "Details", start, end);
+        var result = new ManufacturerLocationResult(1, 2, "Maker", 3, "Office", 3, 4, true, start, end, "Details", start, end);
+        var expected = new ManufacturerLocationResponse(1, 2, "Maker", 3, "Office", 3, 4, true, start, end, "Details", start, end);
         var service = new Mock<IManufacturerLocationService>();
         service.Setup(value => value.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(result);
         var controller = new ManufacturerLocationsController(service.Object);

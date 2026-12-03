@@ -4,7 +4,7 @@ public sealed class GameConsole
 {
     public int Id { get; set; }
     public required string Name { get; set; }
-    public required int ManufacturerID { get; set; }
+    public required int ManufacturerId { get; set; }
     public DateTime ReleaseDate { get; set; }
     public int ConsoleGeneration { get; set; }
     public int UnitsSold { get; set; }

@@ -29,10 +29,10 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         ManufacturerLocationDetails request,
         CancellationToken cancellationToken)
     {
-        await ValidateAsync(request, null, cancellationToken);
+        var manufacturer = await ValidateAsync(request, null, cancellationToken);
         var location = new ManufacturerLocation
         {
-            ManufacturerID = request.ManufacturerID,
+            ManufacturerId = request.ManufacturerId,
             Name = request.Name.Trim(),
             Latitude = request.Latitude,
             Longitude = request.Longitude,
@@ -43,7 +43,7 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         };
 
         await repository.CreateAsync(location, cancellationToken);
-        return ToResponse(location);
+        return ToResponse(location, manufacturer);
     }
 
     public async Task UpdateAsync(
@@ -51,11 +51,11 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         ManufacturerLocationDetails request,
         CancellationToken cancellationToken)
     {
-        var location = await repository.GetByIdAsync(id, cancellationToken)
+        var location = await repository.GetByIdForUpdateAsync(id, cancellationToken)
             ?? throw new ResourceNotFoundException($"Manufacturer location '{id}' was not found.");
 
         await ValidateAsync(request, id, cancellationToken);
-        location.ManufacturerID = request.ManufacturerID;
+        location.ManufacturerId = request.ManufacturerId;
         location.Name = request.Name.Trim();
         location.Latitude = request.Latitude;
         location.Longitude = request.Longitude;
@@ -76,13 +76,14 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         }
     }
 
-    private async Task ValidateAsync(ManufacturerLocationDetails details, int? exceptId, CancellationToken cancellationToken)
+    private async Task<ManufacturerReadModel> ValidateAsync(ManufacturerLocationDetails details, int? exceptId, CancellationToken cancellationToken)
     {
-        if (await manufacturers.GetByIdAsync(details.ManufacturerID, cancellationToken) is null)
-            throw new DomainValidationException("ManufacturerID", "Select an existing manufacturer.");
+        var manufacturer = await manufacturers.GetByIdAsync(details.ManufacturerId, cancellationToken)
+            ?? throw new DomainValidationException("ManufacturerId", "Select an existing manufacturer.");
         details.ValidateDates();
-        if (details.IsPrimary && !details.ValidToDate.HasValue && await repository.HasCurrentPrimaryAsync(details.ManufacturerID, exceptId, cancellationToken))
+        if (details.IsPrimary && !details.ValidToDate.HasValue && await repository.HasCurrentPrimaryAsync(details.ManufacturerId, exceptId, cancellationToken))
             throw PrimaryConflict();
+        return manufacturer;
     }
 
     private static ResourceConflictException PrimaryConflict()
@@ -95,11 +96,31 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         return string.IsNullOrWhiteSpace(description) ? null : description.Trim();
     }
 
-    private static ManufacturerLocationResult ToResponse(ManufacturerLocation location)
+    private static ManufacturerLocationResult ToResponse(ManufacturerLocationReadModel location)
     {
         return new ManufacturerLocationResult(
             location.Id,
-            location.ManufacturerID,
+            location.ManufacturerId,
+            location.ManufacturerName,
+            location.TotalConsolesCount,
+            location.Name,
+            location.Latitude,
+            location.Longitude,
+            location.IsPrimary,
+            location.ValidFromDate,
+            location.ValidToDate,
+            location.Description,
+            location.CreatedAtUtc,
+            location.UpdatedAtUtc);
+    }
+
+    private static ManufacturerLocationResult ToResponse(ManufacturerLocation location, ManufacturerReadModel manufacturer)
+    {
+        return new ManufacturerLocationResult(
+            location.Id,
+            location.ManufacturerId,
+            manufacturer.Name,
+            manufacturer.TotalConsolesCount,
             location.Name,
             location.Latitude,
             location.Longitude,

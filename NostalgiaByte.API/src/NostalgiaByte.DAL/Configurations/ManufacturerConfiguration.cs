@@ -15,7 +15,8 @@ internal sealed class ManufacturerConfiguration : IEntityTypeConfiguration<Manuf
             .IsRequired()
             .HasMaxLength(100);
 
-        builder.Property(manufacturer => manufacturer.CountryofOrigin)
+        builder.Property(manufacturer => manufacturer.CountryOfOrigin)
+            .HasColumnName("CountryofOrigin")
             .IsRequired()
             .HasMaxLength(100);
 

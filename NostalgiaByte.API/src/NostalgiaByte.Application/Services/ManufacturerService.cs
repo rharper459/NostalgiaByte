@@ -33,7 +33,7 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
         var manufacturer = new Manufacturer
         {
             Name = request.Name.Trim(),
-            CountryofOrigin = request.CountryofOrigin.Trim(),
+            CountryOfOrigin = request.CountryOfOrigin.Trim(),
             FoundedDate = request.FoundedDate,
             NoLongerActiveDate = request.NoLongerActiveDate
         };
@@ -55,7 +55,7 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
             throw new DomainValidationException("FoundedDate", "Founding date cannot be after an existing console's release date.");
 
         manufacturer.Name = request.Name.Trim();
-        manufacturer.CountryofOrigin = request.CountryofOrigin.Trim();
+        manufacturer.CountryOfOrigin = request.CountryOfOrigin.Trim();
         manufacturer.FoundedDate = request.FoundedDate;
         manufacturer.NoLongerActiveDate = request.NoLongerActiveDate;
         manufacturer.UpdatedAtUtc = DateTime.UtcNow;
@@ -83,7 +83,7 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
         return new ManufacturerResult(
             manufacturer.Id,
             manufacturer.Name,
-            manufacturer.CountryofOrigin,
+            manufacturer.CountryOfOrigin,
             manufacturer.FoundedDate,
             manufacturer.NoLongerActiveDate,
             !manufacturer.NoLongerActiveDate.HasValue,
@@ -99,7 +99,7 @@ internal sealed class ManufacturerService(IManufacturerRepository repository, IG
         return new ManufacturerResult(
             manufacturer.Id,
             manufacturer.Name,
-            manufacturer.CountryofOrigin,
+            manufacturer.CountryOfOrigin,
             manufacturer.FoundedDate,
             manufacturer.NoLongerActiveDate,
             manufacturer.IsActive,

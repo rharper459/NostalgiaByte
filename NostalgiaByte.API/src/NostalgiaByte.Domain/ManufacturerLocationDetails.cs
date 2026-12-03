@@ -2,7 +2,7 @@ namespace NostalgiaByte.Domain;
 
 public sealed record ManufacturerLocationDetails
 {
-    public int ManufacturerID { get; init; }
+    public int ManufacturerId { get; init; }
     public string Name { get; init; } = string.Empty;
     public decimal Latitude { get; init; }
     public decimal Longitude { get; init; }

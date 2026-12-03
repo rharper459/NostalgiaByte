@@ -32,11 +32,12 @@ public sealed class ManufacturerLocationServiceTests
         // Act: Invokes the method under test with the arranged parameters.
         var result = await service.CreateAsync(new ManufacturerLocationDetails
         {
-            ManufacturerID = 1, Name = "  Office  ", Description = description
+            ManufacturerId = 1, Name = "  Office  ", Description = description
         }, default);
 
         // Assert: Verifies that the action of the method under test behaves as expected.
         Assert.Equal("Office", result.Name);
+        Assert.Equal("Maker", result.ManufacturerName);
         Assert.Equal(expectedDescription, result.Description);
         locations.Verify(repository => repository.CreateAsync(
             It.Is<ManufacturerLocation>(location => location.Name == "Office" && location.Description == expectedDescription),
@@ -50,7 +51,7 @@ public sealed class ManufacturerLocationServiceTests
         var service = CreateService();
 
         // Act
-        await service.CreateAsync(new ManufacturerLocationDetails { ManufacturerID = 1, Name = "Office" }, default);
+        await service.CreateAsync(new ManufacturerLocationDetails { ManufacturerId = 1, Name = "Office" }, default);
 
         // Assert
         locations.Verify(repository => repository.HasCurrentPrimaryAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -72,14 +73,14 @@ public sealed class ManufacturerLocationServiceTests
     public async Task UpdateAsync_ValidRequest_UpdatesAndNormalizesLocation()
     {
         // Arrange
-        var location = new ManufacturerLocation { Id = 1, ManufacturerID = 1, Name = "Old" };
-        locations.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(location);
+        var location = new ManufacturerLocation { Id = 1, ManufacturerId = 1, Name = "Old" };
+        locations.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(location);
         var service = CreateService();
 
         // Act
         await service.UpdateAsync(1, new ManufacturerLocationDetails
         {
-            ManufacturerID = 1, Name = "  Office  ", Latitude = 90, Longitude = -180, Description = "  Details  "
+            ManufacturerId = 1, Name = "  Office  ", Latitude = 90, Longitude = -180, Description = "  Details  "
         }, default);
 
         // Assert
@@ -130,7 +131,7 @@ public sealed class ManufacturerLocationServiceTests
     {
         // Arrange
         locations.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ManufacturerLocation { Id = 1, ManufacturerID = 1, Name = "Office", Latitude = 51, Longitude = -1 });
+            .ReturnsAsync(new ManufacturerLocationReadModel(1, 1, "Maker", 2, "Office", 51, -1, false, null, null, null, default, default));
         var service = CreateService();
 
         // Act
@@ -138,7 +139,9 @@ public sealed class ManufacturerLocationServiceTests
 
         // Assert
         Assert.Equal(1, result.Id);
-        Assert.Equal(1, result.ManufacturerID);
+        Assert.Equal(1, result.ManufacturerId);
+        Assert.Equal("Maker", result.ManufacturerName);
+        Assert.Equal(2, result.TotalConsolesCount);
         Assert.Equal("Office", result.Name);
         Assert.Equal(51m, result.Latitude);
         Assert.Equal(-1m, result.Longitude);
@@ -149,13 +152,13 @@ public sealed class ManufacturerLocationServiceTests
     {
         // Arrange
         var service = CreateService();
-        var request = new ManufacturerLocationDetails { ManufacturerID = 42, Name = "Office" };
+        var request = new ManufacturerLocationDetails { ManufacturerId = 42, Name = "Office" };
 
         // Act
         var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.CreateAsync(request, default));
 
         // Assert
-        Assert.Equal("ManufacturerID", exception.Field);
+        Assert.Equal("ManufacturerId", exception.Field);
         locations.Verify(repository => repository.CreateAsync(It.IsAny<ManufacturerLocation>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -163,16 +166,16 @@ public sealed class ManufacturerLocationServiceTests
     public async Task UpdateAsync_MissingManufacturer_RejectsRequestWithoutSaving()
     {
         // Arrange
-        locations.Setup(repository => repository.GetByIdAsync(7, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ManufacturerLocation { Id = 7, ManufacturerID = 1, Name = "Office" });
+        locations.Setup(repository => repository.GetByIdForUpdateAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ManufacturerLocation { Id = 7, ManufacturerId = 1, Name = "Office" });
         var service = CreateService();
-        var request = new ManufacturerLocationDetails { ManufacturerID = 42, Name = "Office" };
+        var request = new ManufacturerLocationDetails { ManufacturerId = 42, Name = "Office" };
 
         // Act
         var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.UpdateAsync(7, request, default));
 
         // Assert
-        Assert.Equal("ManufacturerID", exception.Field);
+        Assert.Equal("ManufacturerId", exception.Field);
         locations.Verify(repository => repository.UpdateAsync(It.IsAny<ManufacturerLocation>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

@@ -33,7 +33,7 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         var console = new GameConsole
         {
             Name = request.Name.Trim(),
-            ManufacturerID = request.ManufacturerID,
+            ManufacturerId = request.ManufacturerId,
             ReleaseDate = request.ReleaseDate,
             ConsoleGeneration = request.ConsoleGeneration,
             UnitsSold = request.UnitsSold,
@@ -55,7 +55,7 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
 
         await ValidateDatesAsync(request, cancellationToken);
         console.Name = request.Name.Trim();
-        console.ManufacturerID = request.ManufacturerID;
+        console.ManufacturerId = request.ManufacturerId;
         console.ReleaseDate = request.ReleaseDate;
         console.ConsoleGeneration = request.ConsoleGeneration;
         console.UnitsSold = request.UnitsSold;
@@ -76,9 +76,9 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
 
     private async Task ValidateDatesAsync(GameConsoleDetails details, CancellationToken cancellationToken)
     {
-        var manufacturer = await manufacturers.GetByIdAsync(details.ManufacturerID, cancellationToken);
+        var manufacturer = await manufacturers.GetByIdAsync(details.ManufacturerId, cancellationToken);
         if (manufacturer is null)
-            throw new DomainValidationException("ManufacturerID", "Select an existing manufacturer.");
+            throw new DomainValidationException("ManufacturerId", "Select an existing manufacturer.");
         details.ValidateDates(manufacturer.FoundedDate);
     }
 
@@ -92,7 +92,7 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         return new GameConsoleResult(
             console.Id,
             console.Name,
-            console.ManufacturerID,
+            console.ManufacturerId,
             console.ReleaseDate,
             console.ConsoleGeneration,
             console.UnitsSold,

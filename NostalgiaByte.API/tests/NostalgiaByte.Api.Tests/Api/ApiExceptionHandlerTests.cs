@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NostalgiaByte.Api.Exceptions;
 using NostalgiaByte.Application.Exceptions;
-using NostalgiaByte.DAL.Repositories;
 using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Tests;
@@ -13,16 +12,16 @@ namespace NostalgiaByte.Api.Tests;
 public sealed class ApiExceptionHandlerTests
 {
     [Theory]
-    [InlineData(PersistenceConflict.ConsoleName, "console_name_exists", "Name")]
-    [InlineData(PersistenceConflict.ManufacturerName, "manufacturer_name_exists", "Name")]
-    [InlineData(PersistenceConflict.PrimaryLocation, "primary_location_exists", "IsPrimary")]
-    public async Task Handle_KnownPersistenceConflict_ReturnsFieldConflict(PersistenceConflict conflict, string code, string field)
+    [InlineData("console_name_exists", "Name", "An active console with this name already exists.")]
+    [InlineData("manufacturer_name_exists", "Name", "A manufacturer with this name already exists.")]
+    [InlineData("primary_location_exists", "IsPrimary", "This manufacturer already has a current primary location.")]
+    public async Task Handle_ResourceConflict_ReturnsFieldConflict(string code, string field, string message)
     {
         // Arrange: Initializes objects and sets the value of the data that is passed to the method under test.
         var (context, handler, captured) = CreateHandler();
 
         // Act: Invokes the method under test with the arranged parameters.
-        var handled = await handler.TryHandleAsync(context, new PersistenceConflictException(conflict, new Exception("database details")), default);
+        var handled = await handler.TryHandleAsync(context, new ResourceConflictException(code, field, message), default);
 
         // Assert: Verifies that the action of the method under test behaves as expected.
         Assert.True(handled);
@@ -30,7 +29,7 @@ public sealed class ApiExceptionHandlerTests
         var problem = Assert.IsType<ValidationProblemDetails>(captured());
         Assert.Equal(code, problem.Extensions["code"]);
         Assert.Contains(field, problem.Errors.Keys);
-        Assert.DoesNotContain("database details", problem.Detail);
+        Assert.Equal(message, problem.Detail);
     }
 
     [Fact]

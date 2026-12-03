@@ -2,7 +2,9 @@ namespace NostalgiaByte.Api.Contracts.ManufacturerLocation;
 
 public sealed record ManufacturerLocationResponse(
     int Id,
-    int ManufacturerID,
+    int ManufacturerId,
+    string ManufacturerName,
+    int TotalConsolesCount,
     string Name,
     decimal Latitude,
     decimal Longitude,

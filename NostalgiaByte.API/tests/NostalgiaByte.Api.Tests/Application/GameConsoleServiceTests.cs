@@ -28,7 +28,7 @@ public sealed class GameConsoleServiceTests
         var request = new GameConsoleDetails
         {
             Name = "  Console  ",
-            ManufacturerID = 1,
+            ManufacturerId = 1,
             ReleaseDate = founded,
             Description = description
         };
@@ -42,6 +42,30 @@ public sealed class GameConsoleServiceTests
         consoles.Verify(repository => repository.CreateAsync(
             It.Is<GameConsole>(console => console.Name == "Console" && console.Description == expectedDescription),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateAsync_DefaultReleaseDate_RejectsRequestWithoutSaving()
+    {
+        // Arrange
+        var founded = new DateTime(1900, 1, 1);
+        manufacturers.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ManufacturerReadModel(1, "Maker", "Japan", founded, null, founded, founded, 0));
+        var service = CreateService();
+        var request = new GameConsoleDetails
+        {
+            Name = "Console",
+            ManufacturerId = 1,
+            ReleaseDate = default,
+        };
+
+        // Act
+        var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.CreateAsync(request, default));
+
+        // Assert
+        Assert.Equal("ReleaseDate", exception.Field);
+        Assert.Equal("Release date is required.", exception.Message);
+        consoles.Verify(repository => repository.CreateAsync(It.IsAny<GameConsole>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -60,7 +84,7 @@ public sealed class GameConsoleServiceTests
         // Arrange
         var released = new DateTime(1980, 1, 1);
         consoles.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new GameConsole { Id = 1, Name = "Console", ManufacturerID = 2, ReleaseDate = released });
+            .ReturnsAsync(new GameConsole { Id = 1, Name = "Console", ManufacturerId = 2, ReleaseDate = released });
         var service = CreateService();
 
         // Act
@@ -69,7 +93,7 @@ public sealed class GameConsoleServiceTests
         // Assert
         Assert.Equal(1, result.Id);
         Assert.Equal("Console", result.Name);
-        Assert.Equal(2, result.ManufacturerID);
+        Assert.Equal(2, result.ManufacturerId);
         Assert.Equal(released, result.ReleaseDate);
     }
 
@@ -93,7 +117,7 @@ public sealed class GameConsoleServiceTests
     {
         // Arrange
         var founded = new DateTime(1900, 1, 1);
-        var console = new GameConsole { Id = 1, Name = "Old", ManufacturerID = 1, ReleaseDate = founded };
+        var console = new GameConsole { Id = 1, Name = "Old", ManufacturerId = 1, ReleaseDate = founded };
         consoles.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(console);
         manufacturers.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ManufacturerReadModel(1, "Maker", "Japan", founded, null, founded, founded, 0));
@@ -102,7 +126,7 @@ public sealed class GameConsoleServiceTests
         // Act
         await service.UpdateAsync(1, new GameConsoleDetails
         {
-            Name = "  New  ", ManufacturerID = 1, ReleaseDate = founded, Description = "  Details  "
+            Name = "  New  ", ManufacturerId = 1, ReleaseDate = founded, Description = "  Details  "
         }, default);
 
         // Assert

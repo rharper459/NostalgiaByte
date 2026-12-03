@@ -15,18 +15,19 @@ internal sealed class GameConsoleConfiguration : IEntityTypeConfiguration<GameCo
             .IsRequired()
             .HasMaxLength(100);
 
-        builder.Property(console => console.ManufacturerID)
+        builder.Property(console => console.ManufacturerId)
+            .HasColumnName("ManufacturerID")
             .IsRequired();
 
         builder.HasOne<Manufacturer>()
             .WithMany()
-            .HasForeignKey(console => console.ManufacturerID)
+            .HasForeignKey(console => console.ManufacturerId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(console => console.Description)
             .HasMaxLength(1000);
 
-        builder.HasIndex(console => console.ManufacturerID);
+        builder.HasIndex(console => console.ManufacturerId);
 
         builder.HasIndex(console => console.Name)
             .HasFilter("[DeletedAtUtc] IS NULL")

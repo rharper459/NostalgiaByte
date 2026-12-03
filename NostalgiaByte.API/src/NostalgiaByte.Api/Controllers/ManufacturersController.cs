@@ -59,9 +59,9 @@ public sealed class ManufacturersController(IManufacturerService service) : Cont
     }
 
     private static ManufacturerDetails ToDetails(ManufacturerRequest request) =>
-        new(request.Name, request.CountryofOrigin, request.FoundedDate, request.NoLongerActiveDate);
+        new(request.Name, request.CountryOfOrigin, request.FoundedDate, request.NoLongerActiveDate);
 
     private static ManufacturerResponse ToResponse(ManufacturerResult result) =>
-        new(result.Id, result.Name, result.CountryofOrigin, result.FoundedDate, result.NoLongerActiveDate,
+        new(result.Id, result.Name, result.CountryOfOrigin, result.FoundedDate, result.NoLongerActiveDate,
             result.IsActive, result.TotalConsolesCount, result.CreatedAtUtc, result.UpdatedAtUtc);
 }

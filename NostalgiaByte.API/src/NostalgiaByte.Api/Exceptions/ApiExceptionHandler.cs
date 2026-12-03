@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using NostalgiaByte.Application.Exceptions;
-using NostalgiaByte.DAL.Repositories;
 using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Api.Exceptions;
@@ -34,10 +33,6 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger, I
         else if (exception is ResourceConflictException resourceConflict)
         {
             problem = CreateConflict(resourceConflict.Code, resourceConflict.Field, resourceConflict.Message);
-        }
-        else if (exception is PersistenceConflictException persistenceConflict && TryGetConflict(persistenceConflict.Conflict, out var code, out var field, out var message))
-        {
-            problem = CreateConflict(code, field, message);
         }
         else
         {
@@ -75,17 +70,5 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger, I
         };
         problem.Extensions["code"] = code;
         return problem;
-    }
-
-    private static bool TryGetConflict(PersistenceConflict conflict, out string code, out string field, out string message)
-    {
-        (code, field, message) = conflict switch
-        {
-            PersistenceConflict.ConsoleName => ("console_name_exists", "Name", "An active console with this name already exists."),
-            PersistenceConflict.ManufacturerName => ("manufacturer_name_exists", "Name", "A manufacturer with this name already exists."),
-            PersistenceConflict.PrimaryLocation => ("primary_location_exists", "IsPrimary", "This manufacturer already has a current primary location."),
-            _ => ("", "", "")
-        };
-        return code.Length > 0;
     }
 }

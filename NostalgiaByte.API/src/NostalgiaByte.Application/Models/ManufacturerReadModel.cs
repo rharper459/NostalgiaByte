@@ -3,7 +3,7 @@ namespace NostalgiaByte.Application.Models;
 public sealed record ManufacturerReadModel(
     int Id,
     string Name,
-    string CountryofOrigin,
+    string CountryOfOrigin,
     DateTime FoundedDate,
     DateTime? NoLongerActiveDate,
     DateTime CreatedAtUtc,

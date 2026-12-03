@@ -9,34 +9,34 @@ public sealed class RequestValidationTests
 {
     public static IEnumerable<object[]> ValidRequests =>
     [
-        [new CreateGameConsoleRequest { Name = new string('A', 100), ManufacturerID = 1, ConsoleGeneration = 1, UnitsSold = 0, Description = new string('A', 1000) }],
-        [new UpdateGameConsoleRequest { Name = new string('A', 100), ManufacturerID = 1, ConsoleGeneration = 1, UnitsSold = 0, Description = new string('A', 1000) }],
-        [new CreateManufacturerRequest { Name = new string('A', 100), CountryofOrigin = new string('B', 100) }],
-        [new UpdateManufacturerRequest { Name = new string('A', 100), CountryofOrigin = new string('B', 100) }],
-        [new CreateManufacturerLocationRequest { ManufacturerID = 1, Name = new string('A', 200), Latitude = -90, Longitude = -180, Description = new string('A', 2000) }],
-        [new UpdateManufacturerLocationRequest { ManufacturerID = 1, Name = new string('A', 200), Latitude = 90, Longitude = 180, Description = new string('A', 2000) }]
+        [new CreateGameConsoleRequest { Name = new string('A', 100), ManufacturerId = 1, ConsoleGeneration = 1, UnitsSold = 0, Description = new string('A', 1000) }],
+        [new UpdateGameConsoleRequest { Name = new string('A', 100), ManufacturerId = 1, ConsoleGeneration = 1, UnitsSold = 0, Description = new string('A', 1000) }],
+        [new CreateManufacturerRequest { Name = new string('A', 100), CountryOfOrigin = new string('B', 100) }],
+        [new UpdateManufacturerRequest { Name = new string('A', 100), CountryOfOrigin = new string('B', 100) }],
+        [new CreateManufacturerLocationRequest { ManufacturerId = 1, Name = new string('A', 200), Latitude = -90, Longitude = -180, Description = new string('A', 2000) }],
+        [new UpdateManufacturerLocationRequest { ManufacturerId = 1, Name = new string('A', 200), Latitude = 90, Longitude = 180, Description = new string('A', 2000) }]
     ];
 
     public static IEnumerable<object[]> InvalidRequests =>
     [
-        [new CreateGameConsoleRequest { Name = " ", ManufacturerID = 1, ConsoleGeneration = 1 }, "Name"],
-        [new UpdateGameConsoleRequest { Name = new string('A', 101), ManufacturerID = 1, ConsoleGeneration = 1 }, "Name"],
-        [new CreateGameConsoleRequest { Name = "Console", ManufacturerID = 0, ConsoleGeneration = 1 }, "ManufacturerID"],
-        [new UpdateGameConsoleRequest { Name = "Console", ManufacturerID = 1, ConsoleGeneration = 0 }, "ConsoleGeneration"],
-        [new CreateGameConsoleRequest { Name = "Console", ManufacturerID = 1, ConsoleGeneration = 1, UnitsSold = -1 }, "UnitsSold"],
-        [new UpdateGameConsoleRequest { Name = "Console", ManufacturerID = 1, ConsoleGeneration = 1, Description = new string('A', 1001) }, "Description"],
-        [new CreateManufacturerRequest { Name = "", CountryofOrigin = "Japan" }, "Name"],
-        [new UpdateManufacturerRequest { Name = new string('A', 101), CountryofOrigin = "Japan" }, "Name"],
-        [new CreateManufacturerRequest { Name = "Maker", CountryofOrigin = " " }, "CountryofOrigin"],
-        [new UpdateManufacturerRequest { Name = "Maker", CountryofOrigin = new string('A', 101) }, "CountryofOrigin"],
-        [new CreateManufacturerLocationRequest { ManufacturerID = 0, Name = "Office" }, "ManufacturerID"],
-        [new UpdateManufacturerLocationRequest { ManufacturerID = 1, Name = " " }, "Name"],
-        [new CreateManufacturerLocationRequest { ManufacturerID = 1, Name = new string('A', 201) }, "Name"],
-        [new CreateManufacturerLocationRequest { ManufacturerID = 1, Name = "Office", Latitude = -90.01m }, "Latitude"],
-        [new UpdateManufacturerLocationRequest { ManufacturerID = 1, Name = "Office", Latitude = 90.01m }, "Latitude"],
-        [new CreateManufacturerLocationRequest { ManufacturerID = 1, Name = "Office", Longitude = -180.01m }, "Longitude"],
-        [new UpdateManufacturerLocationRequest { ManufacturerID = 1, Name = "Office", Longitude = 180.01m }, "Longitude"],
-        [new UpdateManufacturerLocationRequest { ManufacturerID = 1, Name = "Office", Description = new string('A', 2001) }, "Description"]
+        [new CreateGameConsoleRequest { Name = " ", ManufacturerId = 1, ConsoleGeneration = 1 }, "Name"],
+        [new UpdateGameConsoleRequest { Name = new string('A', 101), ManufacturerId = 1, ConsoleGeneration = 1 }, "Name"],
+        [new CreateGameConsoleRequest { Name = "Console", ManufacturerId = 0, ConsoleGeneration = 1 }, "ManufacturerId"],
+        [new UpdateGameConsoleRequest { Name = "Console", ManufacturerId = 1, ConsoleGeneration = 0 }, "ConsoleGeneration"],
+        [new CreateGameConsoleRequest { Name = "Console", ManufacturerId = 1, ConsoleGeneration = 1, UnitsSold = -1 }, "UnitsSold"],
+        [new UpdateGameConsoleRequest { Name = "Console", ManufacturerId = 1, ConsoleGeneration = 1, Description = new string('A', 1001) }, "Description"],
+        [new CreateManufacturerRequest { Name = "", CountryOfOrigin = "Japan" }, "Name"],
+        [new UpdateManufacturerRequest { Name = new string('A', 101), CountryOfOrigin = "Japan" }, "Name"],
+        [new CreateManufacturerRequest { Name = "Maker", CountryOfOrigin = " " }, "CountryOfOrigin"],
+        [new UpdateManufacturerRequest { Name = "Maker", CountryOfOrigin = new string('A', 101) }, "CountryOfOrigin"],
+        [new CreateManufacturerLocationRequest { ManufacturerId = 0, Name = "Office" }, "ManufacturerId"],
+        [new UpdateManufacturerLocationRequest { ManufacturerId = 1, Name = " " }, "Name"],
+        [new CreateManufacturerLocationRequest { ManufacturerId = 1, Name = new string('A', 201) }, "Name"],
+        [new CreateManufacturerLocationRequest { ManufacturerId = 1, Name = "Office", Latitude = -90.01m }, "Latitude"],
+        [new UpdateManufacturerLocationRequest { ManufacturerId = 1, Name = "Office", Latitude = 90.01m }, "Latitude"],
+        [new CreateManufacturerLocationRequest { ManufacturerId = 1, Name = "Office", Longitude = -180.01m }, "Longitude"],
+        [new UpdateManufacturerLocationRequest { ManufacturerId = 1, Name = "Office", Longitude = 180.01m }, "Longitude"],
+        [new CreateManufacturerLocationRequest { ManufacturerId = 1, Name = "Office", Description = new string('A', 2001) }, "Description"]
     ];
 
     [Theory]

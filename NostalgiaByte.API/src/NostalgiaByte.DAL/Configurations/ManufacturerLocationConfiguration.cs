@@ -23,19 +23,23 @@ internal sealed class ManufacturerLocationConfiguration : IEntityTypeConfigurati
             .IsRequired()
             .HasPrecision(9, 6);
 
+        builder.Property(location => location.ManufacturerId)
+            .HasColumnName("ManufacturerID")
+            .IsRequired();
+
         builder.Property(location => location.Description)
             .HasMaxLength(2000);
 
         builder.HasOne<Manufacturer>()
             .WithMany()
-            .HasForeignKey(location => location.ManufacturerID)
+            .HasForeignKey(location => location.ManufacturerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(location => location.ManufacturerID);
+        builder.HasIndex(location => location.ManufacturerId);
 
         builder.HasIndex(location => new
         {
-            location.ManufacturerID,
+            location.ManufacturerId,
             location.IsPrimary
         })
         .HasFilter("[IsPrimary] = 1 AND [ValidToDate] IS NULL AND [DeletedAtUtc] IS NULL")

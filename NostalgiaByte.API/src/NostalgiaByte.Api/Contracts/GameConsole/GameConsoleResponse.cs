@@ -3,7 +3,7 @@ namespace NostalgiaByte.Api.Contracts.GameConsole;
 public sealed record GameConsoleResponse(
     int Id,
     string Name,
-    int ManufacturerID,
+    int ManufacturerId,
     DateTime ReleaseDate,
     int ConsoleGeneration,
     int UnitsSold,

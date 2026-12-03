@@ -149,9 +149,9 @@ public sealed class ApiErrorPipelineTests : IAsyncLifetime
         app.UseApiErrorHandling();
         app.UseApiAntiforgery();
         app.MapGet("/validation", () => Fail(new DomainValidationException("Name", "Name is required.")));
-        app.MapGet("/conflict", () => Fail(new PersistenceConflictException(PersistenceConflict.ConsoleName, new Exception("private"))));
+        app.MapGet("/conflict", () => Fail(new ResourceConflictException("console_name_exists", "Name", "An active console with this name already exists.")));
         app.MapGet("/primary-conflict", () => Fail(new ResourceConflictException("primary_location_exists", "IsPrimary", "This manufacturer already has a current primary location.")));
-        app.MapGet("/primary-race", () => Fail(new PersistenceConflictException(PersistenceConflict.PrimaryLocation, new Exception("private"))));
+        app.MapGet("/primary-race", () => Fail(new ResourceConflictException("primary_location_exists", "IsPrimary", "This manufacturer already has a current primary location.")));
         app.MapGet("/missing", () => Fail(new ResourceNotFoundException("Record not found.")));
         app.MapGet("/unexpected", () => Fail(new InvalidOperationException("private")));
         app.MapGet("/unauthorized", () => Results.Unauthorized());

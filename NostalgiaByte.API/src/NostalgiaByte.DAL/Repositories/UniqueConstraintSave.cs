@@ -1,12 +1,19 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using NostalgiaByte.Application.Exceptions;
 using NostalgiaByte.DAL.Data;
 
 namespace NostalgiaByte.DAL.Repositories;
 
 internal static class UniqueConstraintSave
 {
-    public static async Task SaveAsync(ApplicationDbContext context, string indexName, PersistenceConflict conflict, CancellationToken cancellationToken)
+    public static async Task SaveAsync(
+        ApplicationDbContext context,
+        string indexName,
+        string code,
+        string field,
+        string message,
+        CancellationToken cancellationToken)
     {
         try
         {
@@ -16,7 +23,7 @@ internal static class UniqueConstraintSave
             (sqlException.Number == 2601 || sqlException.Number == 2627) &&
             sqlException.Message.Contains(indexName, StringComparison.Ordinal))
         {
-            throw new PersistenceConflictException(conflict, exception);
+            throw new ResourceConflictException(code, field, message);
         }
     }
 }

@@ -8,7 +8,7 @@ public abstract class GameConsoleRequest
     public string Name { get; init; } = string.Empty;
 
     [Range(1, int.MaxValue)]
-    public int ManufacturerID { get; init; }
+    public int ManufacturerId { get; init; }
 
     [DataType(DataType.Date)]
     public DateTime ReleaseDate { get; init; }

@@ -3,7 +3,7 @@ namespace NostalgiaByte.DAO;
 public sealed class ManufacturerLocation
 {
     public int Id { get; set; }
-    public required int ManufacturerID { get; set; }
+    public required int ManufacturerId { get; set; }
     public required string Name { get; set; }
     public decimal Latitude { get; set; }
     public decimal Longitude { get; set; }

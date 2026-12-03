@@ -28,7 +28,7 @@ internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IG
     public Task<bool> HasReleaseBeforeAsync(int manufacturerId, DateTime foundedDate, CancellationToken cancellationToken)
     {
         return dbContext.GameConsoles.AnyAsync(console =>
-            console.ManufacturerID == manufacturerId && console.DeletedAtUtc == null &&
+            console.ManufacturerId == manufacturerId && console.DeletedAtUtc == null &&
             console.ReleaseDate < foundedDate.Date, cancellationToken);
     }
 
@@ -37,7 +37,13 @@ internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IG
         CancellationToken cancellationToken)
     {
         await dbContext.GameConsoles.AddAsync(console, cancellationToken);
-        await UniqueConstraintSave.SaveAsync(dbContext, "IX_GameConsoles_Name", PersistenceConflict.ConsoleName, cancellationToken);
+        await UniqueConstraintSave.SaveAsync(
+            dbContext,
+            "IX_GameConsoles_Name",
+            "console_name_exists",
+            "Name",
+            "An active console with this name already exists.",
+            cancellationToken);
         return console;
     }
 
@@ -46,7 +52,13 @@ internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IG
         CancellationToken cancellationToken)
     {
         dbContext.GameConsoles.Update(console);
-        await UniqueConstraintSave.SaveAsync(dbContext, "IX_GameConsoles_Name", PersistenceConflict.ConsoleName, cancellationToken);
+        await UniqueConstraintSave.SaveAsync(
+            dbContext,
+            "IX_GameConsoles_Name",
+            "console_name_exists",
+            "Name",
+            "An active console with this name already exists.",
+            cancellationToken);
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)

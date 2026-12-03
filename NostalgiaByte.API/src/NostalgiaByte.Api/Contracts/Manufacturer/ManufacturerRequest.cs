@@ -8,7 +8,7 @@ public abstract class ManufacturerRequest
     public string Name { get; init; } = string.Empty;
 
     [Required, StringLength(100)]
-    public string CountryofOrigin { get; init; } = string.Empty;
+    public string CountryOfOrigin { get; init; } = string.Empty;
 
     [DataType(DataType.Date)]
     public DateTime FoundedDate { get; init; }

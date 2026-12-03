@@ -2,7 +2,7 @@ namespace NostalgiaByte.Domain;
 
 public sealed record ManufacturerDetails(
     string Name,
-    string CountryofOrigin,
+    string CountryOfOrigin,
     DateTime FoundedDate,
     DateTime? NoLongerActiveDate)
 {

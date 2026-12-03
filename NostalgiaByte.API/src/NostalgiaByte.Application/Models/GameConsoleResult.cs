@@ -3,7 +3,7 @@ namespace NostalgiaByte.Application.Models;
 public sealed record GameConsoleResult(
     int Id,
     string Name,
-    int ManufacturerID,
+    int ManufacturerId,
     DateTime ReleaseDate,
     int ConsoleGeneration,
     int UnitsSold,

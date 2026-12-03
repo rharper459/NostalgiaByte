@@ -39,7 +39,13 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         CancellationToken cancellationToken)
     {
         await dbContext.Manufacturers.AddAsync(manufacturer, cancellationToken);
-        await UniqueConstraintSave.SaveAsync(dbContext, "IX_Manufacturers_Name", PersistenceConflict.ManufacturerName, cancellationToken);
+        await UniqueConstraintSave.SaveAsync(
+            dbContext,
+            "IX_Manufacturers_Name",
+            "manufacturer_name_exists",
+            "Name",
+            "A manufacturer with this name already exists.",
+            cancellationToken);
         return manufacturer;
     }
 
@@ -48,7 +54,13 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         CancellationToken cancellationToken)
     {
         dbContext.Manufacturers.Update(manufacturer);
-        await UniqueConstraintSave.SaveAsync(dbContext, "IX_Manufacturers_Name", PersistenceConflict.ManufacturerName, cancellationToken);
+        await UniqueConstraintSave.SaveAsync(
+            dbContext,
+            "IX_Manufacturers_Name",
+            "manufacturer_name_exists",
+            "Name",
+            "A manufacturer with this name already exists.",
+            cancellationToken);
     }
 
     public async Task<ManufacturerDeletionResult> DeleteAsync(int id, CancellationToken cancellationToken)
@@ -65,7 +77,7 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
 
         var activeConsoleCount = await dbContext.GameConsoles
             .CountAsync(
-                console => console.ManufacturerID == id && console.DeletedAtUtc == null,
+                console => console.ManufacturerId == id && console.DeletedAtUtc == null,
                 cancellationToken);
 
         if (activeConsoleCount > 0)
@@ -75,7 +87,7 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
 
         var deletedAtUtc = DateTime.UtcNow;
         var locations = await dbContext.ManufacturerLocations
-            .Where(location => location.ManufacturerID == id && location.DeletedAtUtc == null)
+            .Where(location => location.ManufacturerId == id && location.DeletedAtUtc == null)
             .ToListAsync(cancellationToken);
 
         manufacturer.DeletedAtUtc = deletedAtUtc;
@@ -100,13 +112,13 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
             .Select(manufacturer => new ManufacturerReadModel(
                 manufacturer.Id,
                 manufacturer.Name,
-                manufacturer.CountryofOrigin,
+                manufacturer.CountryOfOrigin,
                 manufacturer.FoundedDate,
                 manufacturer.NoLongerActiveDate,
                 manufacturer.CreatedAtUtc,
                 manufacturer.UpdatedAtUtc,
                 dbContext.GameConsoles.Count(console =>
-                    console.ManufacturerID == manufacturer.Id &&
+                    console.ManufacturerId == manufacturer.Id &&
                     console.DeletedAtUtc == null)));
     }
 }

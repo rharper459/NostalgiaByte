@@ -60,7 +60,7 @@ public sealed class ManufacturerLocationsController(IManufacturerLocationService
 
     private static ManufacturerLocationDetails ToDetails(ManufacturerLocationRequest request) => new()
     {
-        ManufacturerID = request.ManufacturerID,
+        ManufacturerId = request.ManufacturerId,
         Name = request.Name,
         Latitude = request.Latitude,
         Longitude = request.Longitude,
@@ -71,6 +71,7 @@ public sealed class ManufacturerLocationsController(IManufacturerLocationService
     };
 
     private static ManufacturerLocationResponse ToResponse(ManufacturerLocationResult result) =>
-        new(result.Id, result.ManufacturerID, result.Name, result.Latitude, result.Longitude, result.IsPrimary,
-            result.ValidFromDate, result.ValidToDate, result.Description, result.CreatedAtUtc, result.UpdatedAtUtc);
+        new(result.Id, result.ManufacturerId, result.ManufacturerName, result.TotalConsolesCount, result.Name,
+            result.Latitude, result.Longitude, result.IsPrimary, result.ValidFromDate, result.ValidToDate,
+            result.Description, result.CreatedAtUtc, result.UpdatedAtUtc);
 }

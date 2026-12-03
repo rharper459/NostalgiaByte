@@ -21,11 +21,11 @@ public sealed class DomainValidationTests
         manufacturers.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ManufacturerReadModel(1, "Maker", "Japan", Founded, null, Founded, Founded, 0));
         manufacturers.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Manufacturer { Id = 1, Name = "Maker", CountryofOrigin = "Japan", FoundedDate = Founded });
+            .ReturnsAsync(new Manufacturer { Id = 1, Name = "Maker", CountryOfOrigin = "Japan", FoundedDate = Founded });
         consoles.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new GameConsole { Id = 1, Name = "Console", ManufacturerID = 1, ReleaseDate = Released });
-        locations.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ManufacturerLocation { Id = 1, ManufacturerID = 1, Name = "Office" });
+            .ReturnsAsync(new GameConsole { Id = 1, Name = "Console", ManufacturerId = 1, ReleaseDate = Released });
+        locations.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ManufacturerLocation { Id = 1, ManufacturerId = 1, Name = "Office" });
     }
 
     [Theory]
@@ -113,7 +113,7 @@ public sealed class DomainValidationTests
     {
         // Arrange
         var service = new GameConsoleService(consoles.Object, manufacturers.Object);
-        var request = new GameConsoleDetails { Name = "Console", ManufacturerID = 1, ReleaseDate = Founded, DiscontinuedDate = Founded };
+        var request = new GameConsoleDetails { Name = "Console", ManufacturerId = 1, ReleaseDate = Founded, DiscontinuedDate = Founded };
 
         // Act
         await service.CreateAsync(request, default);
@@ -144,10 +144,10 @@ public sealed class DomainValidationTests
 
         // Act
         var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.CreateAsync(
-            new GameConsoleDetails { Name = "Console", ManufacturerID = 2, ReleaseDate = Released }, default));
+            new GameConsoleDetails { Name = "Console", ManufacturerId = 2, ReleaseDate = Released }, default));
 
         // Assert
-        Assert.Equal("ManufacturerID", exception.Field);
+        Assert.Equal("ManufacturerId", exception.Field);
         consoles.Verify(repository => repository.CreateAsync(It.IsAny<GameConsole>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -156,7 +156,7 @@ public sealed class DomainValidationTests
     {
         // Arrange
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
-        var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerID = 1, ValidFromDate = Founded, ValidToDate = Founded.AddDays(-1) };
+        var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, ValidFromDate = Founded, ValidToDate = Founded.AddDays(-1) };
 
         // Act
         var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.CreateAsync(request, default));
@@ -171,7 +171,7 @@ public sealed class DomainValidationTests
     {
         // Arrange
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
-        var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerID = 1, ValidFromDate = Founded, ValidToDate = Founded.AddDays(-1) };
+        var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, ValidFromDate = Founded, ValidToDate = Founded.AddDays(-1) };
 
         // Act
         var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.UpdateAsync(1, request, default));
@@ -187,7 +187,7 @@ public sealed class DomainValidationTests
         // Arrange
         locations.Setup(repository => repository.HasCurrentPrimaryAsync(1, null, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
-        var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerID = 1, IsPrimary = true };
+        var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, IsPrimary = true };
 
         // Act
         var exception = await Assert.ThrowsAsync<ResourceConflictException>(() => service.CreateAsync(request, default));
@@ -203,7 +203,7 @@ public sealed class DomainValidationTests
         // Arrange
         locations.Setup(repository => repository.HasCurrentPrimaryAsync(1, 1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
-        var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerID = 1, IsPrimary = true };
+        var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, IsPrimary = true };
 
         // Act
         var exception = await Assert.ThrowsAsync<ResourceConflictException>(() => service.UpdateAsync(1, request, default));
@@ -221,7 +221,7 @@ public sealed class DomainValidationTests
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
 
         // Act
-        await service.CreateAsync(new ManufacturerLocationDetails { Name = "Old office", ManufacturerID = 1, IsPrimary = true, ValidFromDate = Founded, ValidToDate = Founded }, default);
+        await service.CreateAsync(new ManufacturerLocationDetails { Name = "Old office", ManufacturerId = 1, IsPrimary = true, ValidFromDate = Founded, ValidToDate = Founded }, default);
 
         // Assert
         locations.Verify(repository => repository.CreateAsync(It.IsAny<ManufacturerLocation>(), It.IsAny<CancellationToken>()), Times.Once);
@@ -234,7 +234,7 @@ public sealed class DomainValidationTests
         var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
 
         // Act
-        await service.UpdateAsync(1, new ManufacturerLocationDetails { Name = "Office", ManufacturerID = 1, IsPrimary = true }, default);
+        await service.UpdateAsync(1, new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, IsPrimary = true }, default);
 
         // Assert
         locations.Verify(repository => repository.HasCurrentPrimaryAsync(1, 1, It.IsAny<CancellationToken>()), Times.Once);
@@ -246,7 +246,7 @@ public sealed class DomainValidationTests
         return new GameConsoleDetails
         {
             Name = "Console",
-            ManufacturerID = 1,
+            ManufacturerId = 1,
             ReleaseDate = release,
             DiscontinuedDate = expectedField == "DiscontinuedDate" ? release.AddDays(-1) : null
         };

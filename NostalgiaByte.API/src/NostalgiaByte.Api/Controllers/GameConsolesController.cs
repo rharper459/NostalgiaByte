@@ -62,7 +62,7 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
     private static GameConsoleDetails ToDetails(GameConsoleRequest request) => new()
     {
         Name = request.Name,
-        ManufacturerID = request.ManufacturerID,
+        ManufacturerId = request.ManufacturerId,
         ReleaseDate = request.ReleaseDate,
         ConsoleGeneration = request.ConsoleGeneration,
         UnitsSold = request.UnitsSold,
@@ -71,7 +71,7 @@ public sealed class GameConsolesController(IGameConsoleService service) : Contro
     };
 
     private static GameConsoleResponse ToResponse(GameConsoleResult result) =>
-        new(result.Id, result.Name, result.ManufacturerID, result.ReleaseDate, result.ConsoleGeneration,
+        new(result.Id, result.Name, result.ManufacturerId, result.ReleaseDate, result.ConsoleGeneration,
             result.UnitsSold, result.Description, result.DiscontinuedDate, result.IsDiscontinued,
             result.CreatedAtUtc, result.UpdatedAtUtc);
 }

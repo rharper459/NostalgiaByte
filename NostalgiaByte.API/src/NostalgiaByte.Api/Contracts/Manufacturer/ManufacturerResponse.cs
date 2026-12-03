@@ -3,7 +3,7 @@ namespace NostalgiaByte.Api.Contracts.Manufacturer;
 public sealed record ManufacturerResponse(
     int Id,
     string Name,
-    string CountryofOrigin,
+    string CountryOfOrigin,
     DateTime FoundedDate,
     DateTime? NoLongerActiveDate,
     bool IsActive,
