@@ -54,7 +54,7 @@ function submitForm() {
 </script>
 
 <template>
-  <form class="resource-form" @submit.prevent="submitForm">
+  <form class="resource-form" novalidate @submit.prevent="submitForm">
     <div class="resource-form__grid">
       <FormField label="MANUFACTURER *" :error="errors.manufacturerID">
         <select v-model="form.manufacturerID" class="pixel-input" required>

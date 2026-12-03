@@ -79,7 +79,7 @@ function submitForm() {
 </script>
 
 <template>
-  <form class="resource-form" @submit.prevent="submitForm">
+  <form class="resource-form" novalidate @submit.prevent="submitForm">
     <div class="resource-form__grid">
       <FormField label="MANUFACTURER NAME *" :error="errors.name">
         <input v-model="form.name" class="pixel-input" maxlength="100" required>
