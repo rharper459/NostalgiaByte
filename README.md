@@ -140,3 +140,23 @@ When adding unit tests, place them with the boundary they exercise, name them fo
 ## Run Vue tests
 
 From `NostalgiaByte.Vue`, run `npm test` for the shared API error parser tests. Name tests for the function, scenario, and expected result, with separate cases for successful parsing and failures. The current suite does not exercise Vue components or browser workflows.
+
+## Assumptions and trade-offs
+
+- **Authentication and session handling**: The API uses an `HttpOnly` authentication cookie paired with an antiforgery token (`X-CSRF-TOKEN`) instead of stateless JWTs in `localStorage`. This simplifies browser session management and reduces XSS token-exposure risk, at the cost of requiring CSRF token handling on state-changing requests and same-origin or explicit CORS credential configuration. Logout clears the browser cookie rather than maintaining a server-side revocation list, so a copied cookie remains valid until its eight-hour expiry or a security-stamp change.
+- **Startup migrations and seeding**: Normal API startup applies pending EF Core migrations automatically to keep local setup simple. In a multi-instance or production deployment, migrations would typically be separated into a dedicated release step. Seeded accounts, connection strings, and demo passwords are strictly for local development, and seeded console/headquarters data uses curated historical approximations (for example, approximate coordinates and rounded sales milestones).
+- **Soft deletes**: Consoles and related records use soft deletion rather than hard deletion, with uniqueness enforced only among active records so names can be reused after deletion.
+- **Testing scope**: API tests use xUnit and Moq against mocked repositories and a temporary loopback HTTP server for pipeline checks, rather than running against a live SQL Server instance. Similarly, the Vue test suite currently covers the shared API error parser rather than component or end-to-end browser tests, and there is no dedicated lint script yet. This keeps test execution fast and dependency-free, while leaving database constraints and full-stack flows to manual or future integration testing.
+- **Map tiles and styling**: Manufacturer locations use MapLibre GL JS with Stadia Maps' `Alidade Smooth Dark` vector style, relying on Stadia's keyless `localhost` allowance for local development. Deploying to a live domain requires configuring Stadia authentication or providing a custom `VITE_MAP_STYLE_URL`.
+
+## How AI was used
+
+- **Tools**: GitHub Copilot in VS Code (chat and agent mode), guided by repository instructions in [AGENTS.md](AGENTS.md) and workspace skills.
+- **What it was used for**:
+  - Scaffolding and iterating on the layered .NET API (`Api`, `Application`, `DAL`, `DAO`) and Vue 3 SPA components, composables, and views.
+  - Generating boilerplate for contracts, EF Core configurations, seed data, xUnit/Moq unit tests, and initial documentation drafts.
+  - Assisting with refactoring, debugging, and database migration/seeding workflows.
+- **What was verified or adjusted manually**:
+  - Reviewed generated code for adherence to layer boundaries, authorization policies (`Editor` vs `Reader` permissions and router guards), and Problem Details error contracts.
+  - Executed `dotnet build`, `dotnet test`, `npm run build`, and `npm test` locally, and manually verified API endpoints, EF Core migrations, database seeding, and UI flows in the browser.
+  - Adjusted validation rules, edge-case handling, security caveats, and documentation accuracy (including local setup instructions and seeded data notes).
