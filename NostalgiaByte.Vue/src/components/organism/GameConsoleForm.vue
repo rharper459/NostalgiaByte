@@ -1,6 +1,7 @@
 <script setup>
 import { reactive, watch } from 'vue'
 import { dateInputValue } from '../../utils/dates'
+import PixelInput from '../atom/PixelInput.vue'
 import FormField from '../molecule/FormField.vue'
 import FormActions from '../molecule/FormActions.vue'
 
@@ -94,7 +95,7 @@ function submitForm() {
   <form class="resource-form" novalidate @submit.prevent="submitForm" @input="emit('clear-server-errors')" @change="emit('clear-server-errors')">
     <div class="resource-form__grid">
       <FormField label="CONSOLE NAME *" :error="errors.name || serverErrors.name" wide>
-        <input v-model="form.name" class="pixel-input" maxlength="100" required>
+        <PixelInput id="console-name" v-model="form.name" maxlength="100" required />
       </FormField>
 
       <FormField label="MANUFACTURER *" :error="errors.manufacturerId || serverErrors.manufacturerId">
@@ -107,19 +108,19 @@ function submitForm() {
       </FormField>
 
       <FormField label="RELEASE DATE *" :error="errors.releaseDate || serverErrors.releaseDate">
-        <input v-model="form.releaseDate" class="pixel-input" type="date" required>
+        <PixelInput id="console-release-date" v-model="form.releaseDate" type="date" required />
       </FormField>
 
       <FormField label="CONSOLE GENERATION *" :error="errors.consoleGeneration || serverErrors.consoleGeneration">
-        <input v-model.number="form.consoleGeneration" class="pixel-input" type="number" min="1" required>
+        <PixelInput id="console-generation" v-model.number="form.consoleGeneration" type="number" min="1" required />
       </FormField>
 
       <FormField label="UNITS SOLD *" :error="errors.unitsSold || serverErrors.unitsSold">
-        <input v-model.number="form.unitsSold" class="pixel-input" type="number" min="0" required>
+        <PixelInput id="console-units-sold" v-model.number="form.unitsSold" type="number" min="0" required />
       </FormField>
 
       <FormField label="DISCONTINUED DATE" :error="errors.discontinuedDate || serverErrors.discontinuedDate">
-        <input v-model="form.discontinuedDate" class="pixel-input" type="date">
+        <PixelInput id="console-discontinued-date" v-model="form.discontinuedDate" type="date" />
       </FormField>
 
       <FormField label="DESCRIPTION" :error="errors.description || serverErrors.description" wide>

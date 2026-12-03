@@ -39,7 +39,7 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
             IsPrimary = request.IsPrimary,
             ValidFromDate = request.ValidFromDate,
             ValidToDate = request.ValidToDate,
-            Description = NormalizeDescription(request.Description)
+            Description = request.Description.NormalizeOptional()
         };
 
         await repository.CreateAsync(location, cancellationToken);
@@ -62,7 +62,7 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         location.IsPrimary = request.IsPrimary;
         location.ValidFromDate = request.ValidFromDate;
         location.ValidToDate = request.ValidToDate;
-        location.Description = NormalizeDescription(request.Description);
+        location.Description = request.Description.NormalizeOptional();
         location.UpdatedAtUtc = DateTime.UtcNow;
 
         await repository.UpdateAsync(location, cancellationToken);
@@ -89,11 +89,6 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
     private static ResourceConflictException PrimaryConflict()
     {
         return new ResourceConflictException("primary_location_exists", "IsPrimary", "This manufacturer already has a current primary location.");
-    }
-
-    private static string? NormalizeDescription(string? description)
-    {
-        return string.IsNullOrWhiteSpace(description) ? null : description.Trim();
     }
 
     private static ManufacturerLocationResult ToResponse(ManufacturerLocationReadModel location)

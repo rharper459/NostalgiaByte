@@ -1,15 +1,16 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
+import ResourceListShell from '../components/template/ResourceListShell.vue'
 import PixelButton from '../components/atom/PixelButton.vue'
 import DataTable from '../components/organism/DataTable.vue'
 import DisabledActionTooltip from '../components/molecule/DisabledActionTooltip.vue'
 import SearchBar from '../components/molecule/SearchBar.vue'
-import { useAuthStore } from '../stores/authStore'
+import { useEditorSession } from '../components/composables/useEditorSession'
 import { useManufacturers } from '../components/composables/useManufacturers'
 import { useConfirmDelete } from '../components/composables/useConfirmDelete'
 import { formatUtcYear } from '../utils/dates'
+import { formatNumber } from '../utils/numbers'
 
 const {
   items,
@@ -19,15 +20,14 @@ const {
   deleteManufacturer,
 } = useManufacturers()
 const { confirmDelete } = useConfirmDelete()
-const authStore = useAuthStore()
+const { isEditor } = useEditorSession()
 const router = useRouter()
 const searchTerm = ref('')
-const isEditor = computed(() => authStore.hasRole('Editor'))
 const columns = [
   { key: 'name', label: 'MANUFACTURER', sortLabel: 'Sort by manufacturer name', value: (item) => item.name, sortValue: (item) => item.name },
   { key: 'country', label: 'ORIGIN', sortLabel: 'Sort by country of origin', value: (item) => item.countryOfOrigin, sortValue: (item) => item.countryOfOrigin },
   { key: 'foundedDate', label: 'FOUNDED', sortLabel: 'Sort by founded year', value: (item) => formatUtcYear(item.foundedDate), sortValue: (item) => item.foundedDate ? new Date(item.foundedDate).getTime() : null },
-  { key: 'consoleCount', label: 'CONSOLES', sortLabel: 'Sort by console count', value: (item) => new Intl.NumberFormat('en-GB').format(item.totalConsolesCount ?? 0), sortValue: (item) => Number(item.totalConsolesCount) || 0 },
+  { key: 'consoleCount', label: 'CONSOLES', sortLabel: 'Sort by console count', value: (item) => formatNumber(item.totalConsolesCount ?? 0), sortValue: (item) => Number(item.totalConsolesCount) || 0 },
   { key: 'status', label: 'STATUS', sortLabel: 'Sort by status', sortValue: (item) => item.isActive ? 'active' : 'inactive' },
 ]
 
@@ -61,24 +61,19 @@ function deleteRecord(manufacturer) {
 }
 
 onMounted(loadRecords)
-
-onMounted(() => {
-  if (!authStore.user) {
-    authStore.loadCurrentUser().catch(() => undefined)
-  }
-})
 </script>
 
 <template>
-  <div class="screen-frame management-screen">
-    <ArcadeHeading
-      label="HI-SCORES"
-      title="MANUFACTURERS"
-      tone="green"
-      description="Browse the companies behind the hardware archive."
-    />
-
-    <div class="management-toolbar">
+  <ResourceListShell
+    title="MANUFACTURERS"
+    description="Browse the companies behind the hardware archive."
+    :loading="loading"
+    :error="error"
+    :has-items="filteredManufacturers.length > 0"
+    :empty-title="searchTerm ? 'NO MATCHING RECORDS' : 'NO MANUFACTURERS FOUND'"
+    :empty-message="searchTerm ? 'TRY ANOTHER SEARCH TERM.' : 'ADD THE FIRST MANUFACTURER TO THE ARCHIVE.'"
+  >
+    <template #toolbar>
       <SearchBar
         v-model="searchTerm"
         :loading="loading"
@@ -87,19 +82,9 @@ onMounted(() => {
         @refresh="loadRecords"
       />
       <PixelButton v-if="isEditor" to="/manufacturers/new" variant="primary">ADD MANUFACTURER</PixelButton>
-    </div>
-
-    <div v-if="error" class="error-panel" role="alert">
-      <strong>ARCHIVE ERROR</strong>
-      <p>{{ error }}</p>
-    </div>
-
-    <div v-if="loading" class="empty-panel" role="status">
-      <strong>LOADING ARCHIVE...</strong>
-    </div>
+    </template>
 
     <DataTable
-      v-else-if="filteredManufacturers.length"
       :items="filteredManufacturers"
       :columns="columns"
       :default-sort="{ key: 'name', direction: 'asc' }"
@@ -120,10 +105,5 @@ onMounted(() => {
         <PixelButton v-else variant="secondary" class="pixel-btn--danger" :disabled="loading" @click.stop="deleteRecord(item)">DELETE</PixelButton>
       </template>
     </DataTable>
-
-    <div v-else-if="!error" class="empty-panel">
-      <strong>{{ searchTerm ? 'NO MATCHING RECORDS' : 'NO MANUFACTURERS FOUND' }}</strong>
-      <p>{{ searchTerm ? 'TRY ANOTHER SEARCH TERM.' : 'ADD THE FIRST MANUFACTURER TO THE ARCHIVE.' }}</p>
-    </div>
-  </div>
+  </ResourceListShell>
 </template>

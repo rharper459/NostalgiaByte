@@ -1,26 +1,9 @@
-import apiClient from '@/api/axios.js'
+import { createResourceApi } from '@/api/createResourceApi.js'
 
-const apiPath = '/manufacturerlocations'
+export const manufacturerLocationsApi = createResourceApi('/manufacturerlocations')
 
-export async function getManufacturerLocations() {
-  const response = await apiClient.get(apiPath)
-  return response.data
-}
-
-export async function getManufacturerLocation(id) {
-  const response = await apiClient.get(`${apiPath}/${id}`)
-  return response.data
-}
-
-export async function createManufacturerLocation(data) {
-  const response = await apiClient.post(apiPath, data)
-  return response.data
-}
-
-export async function updateManufacturerLocation(id, data) {
-  await apiClient.put(`${apiPath}/${id}`, data)
-}
-
-export async function deleteManufacturerLocation(id) {
-  await apiClient.delete(`${apiPath}/${id}`)
-}
+export const getManufacturerLocations = manufacturerLocationsApi.getAll
+export const getManufacturerLocation = manufacturerLocationsApi.getById
+export const createManufacturerLocation = manufacturerLocationsApi.create
+export const updateManufacturerLocation = manufacturerLocationsApi.update
+export const deleteManufacturerLocation = manufacturerLocationsApi.remove

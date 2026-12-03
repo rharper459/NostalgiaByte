@@ -1,26 +1,9 @@
-import apiClient from '@/api/axios.js'
+import { createResourceApi } from '@/api/createResourceApi.js'
 
-const apiPath = '/manufacturers'
+export const manufacturersApi = createResourceApi('/manufacturers')
 
-export async function getManufacturers() {
-  const response = await apiClient.get(apiPath)
-  return response.data
-}
-
-export async function getManufacturer(id) {
-  const response = await apiClient.get(`${apiPath}/${id}`)
-  return response.data
-}
-
-export async function createManufacturer(data) {
-  const response = await apiClient.post(apiPath, data)
-  return response.data
-}
-
-export async function updateManufacturer(id, data) {
-  await apiClient.put(`${apiPath}/${id}`, data)
-}
-
-export async function deleteManufacturer(id) {
-  await apiClient.delete(`${apiPath}/${id}`)
-}
+export const getManufacturers = manufacturersApi.getAll
+export const getManufacturer = manufacturersApi.getById
+export const createManufacturer = manufacturersApi.create
+export const updateManufacturer = manufacturersApi.update
+export const deleteManufacturer = manufacturersApi.remove

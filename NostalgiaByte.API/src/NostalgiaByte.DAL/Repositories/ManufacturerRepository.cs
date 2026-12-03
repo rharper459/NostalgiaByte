@@ -29,9 +29,7 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
     {
         return dbContext.Manufacturers
             .AsNoTracking()
-            .SingleOrDefaultAsync(
-                manufacturer => manufacturer.Id == id && manufacturer.DeletedAtUtc == null,
-                cancellationToken);
+            .SingleOrDefaultAsync(manufacturer => manufacturer.Id == id, cancellationToken);
     }
 
     public async Task<Manufacturer> CreateAsync(
@@ -39,13 +37,7 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         CancellationToken cancellationToken)
     {
         await dbContext.Manufacturers.AddAsync(manufacturer, cancellationToken);
-        await UniqueConstraintSave.SaveAsync(
-            dbContext,
-            "IX_Manufacturers_Name",
-            "manufacturer_name_exists",
-            "Name",
-            "A manufacturer with this name already exists.",
-            cancellationToken);
+        await SaveAsync(cancellationToken);
         return manufacturer;
     }
 
@@ -54,21 +46,13 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         CancellationToken cancellationToken)
     {
         dbContext.Manufacturers.Update(manufacturer);
-        await UniqueConstraintSave.SaveAsync(
-            dbContext,
-            "IX_Manufacturers_Name",
-            "manufacturer_name_exists",
-            "Name",
-            "A manufacturer with this name already exists.",
-            cancellationToken);
+        await SaveAsync(cancellationToken);
     }
 
     public async Task<ManufacturerDeletionResult> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var manufacturer = await dbContext.Manufacturers
-            .SingleOrDefaultAsync(
-                item => item.Id == id && item.DeletedAtUtc == null,
-                cancellationToken);
+            .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
 
         if (manufacturer is null)
         {
@@ -76,9 +60,7 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         }
 
         var activeConsoleCount = await dbContext.GameConsoles
-            .CountAsync(
-                console => console.ManufacturerId == id && console.DeletedAtUtc == null,
-                cancellationToken);
+            .CountAsync(console => console.ManufacturerId == id, cancellationToken);
 
         if (activeConsoleCount > 0)
         {
@@ -87,27 +69,36 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
 
         var deletedAtUtc = DateTime.UtcNow;
         var locations = await dbContext.ManufacturerLocations
-            .Where(location => location.ManufacturerId == id && location.DeletedAtUtc == null)
+            .Where(location => location.ManufacturerId == id)
             .ToListAsync(cancellationToken);
 
-        manufacturer.DeletedAtUtc = deletedAtUtc;
-        manufacturer.UpdatedAtUtc = deletedAtUtc;
+        manufacturer.MarkDeleted(deletedAtUtc);
 
         foreach (var location in locations)
         {
-            location.DeletedAtUtc = deletedAtUtc;
-            location.UpdatedAtUtc = deletedAtUtc;
+            location.MarkDeleted(deletedAtUtc);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return new(ManufacturerDeletionStatus.Deleted, 0);
     }
 
+    private Task SaveAsync(CancellationToken cancellationToken)
+    {
+        return UniqueConstraintSave.SaveAsync(
+            dbContext,
+            "IX_Manufacturers_Name",
+            "manufacturer_name_exists",
+            "Name",
+            "A manufacturer with this name already exists.",
+            cancellationToken);
+    }
+
     private IQueryable<ManufacturerReadModel> QueryWithConsoleCount(int? id = null)
     {
         return dbContext.Manufacturers
             .AsNoTracking()
-            .Where(manufacturer => manufacturer.DeletedAtUtc == null && (id == null || manufacturer.Id == id))
+            .Where(manufacturer => id == null || manufacturer.Id == id)
             .OrderBy(manufacturer => manufacturer.Name)
             .Select(manufacturer => new ManufacturerReadModel(
                 manufacturer.Id,
@@ -117,8 +108,6 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
                 manufacturer.NoLongerActiveDate,
                 manufacturer.CreatedAtUtc,
                 manufacturer.UpdatedAtUtc,
-                dbContext.GameConsoles.Count(console =>
-                    console.ManufacturerId == manufacturer.Id &&
-                    console.DeletedAtUtc == null)));
+                dbContext.GameConsoles.Count(console => console.ManufacturerId == manufacturer.Id)));
     }
 }

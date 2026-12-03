@@ -24,6 +24,8 @@ public sealed class DomainValidationTests
             .ReturnsAsync(new Manufacturer { Id = 1, Name = "Maker", CountryOfOrigin = "Japan", FoundedDate = Founded });
         consoles.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new GameConsole { Id = 1, Name = "Console", ManufacturerId = 1, ReleaseDate = Released });
+        consoles.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GameConsole { Id = 1, Name = "Console", ManufacturerId = 1, ReleaseDate = Released });
         locations.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ManufacturerLocation { Id = 1, ManufacturerId = 1, Name = "Office" });
     }

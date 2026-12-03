@@ -37,7 +37,7 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
             ReleaseDate = request.ReleaseDate,
             ConsoleGeneration = request.ConsoleGeneration,
             UnitsSold = request.UnitsSold,
-            Description = NormalizeDescription(request.Description),
+            Description = request.Description.NormalizeOptional(),
             DiscontinuedDate = request.DiscontinuedDate
         };
 
@@ -50,7 +50,7 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         GameConsoleDetails request,
         CancellationToken cancellationToken)
     {
-        var console = await repository.GetByIdAsync(id, cancellationToken)
+        var console = await repository.GetByIdForUpdateAsync(id, cancellationToken)
             ?? throw new ResourceNotFoundException($"Game console '{id}' was not found.");
 
         await ValidateDatesAsync(request, cancellationToken);
@@ -59,7 +59,7 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         console.ReleaseDate = request.ReleaseDate;
         console.ConsoleGeneration = request.ConsoleGeneration;
         console.UnitsSold = request.UnitsSold;
-        console.Description = NormalizeDescription(request.Description);
+        console.Description = request.Description.NormalizeOptional();
         console.DiscontinuedDate = request.DiscontinuedDate;
         console.UpdatedAtUtc = DateTime.UtcNow;
 
@@ -80,11 +80,6 @@ internal sealed class GameConsoleService(IGameConsoleRepository repository, IMan
         if (manufacturer is null)
             throw new DomainValidationException("ManufacturerId", "Select an existing manufacturer.");
         details.ValidateDates(manufacturer.FoundedDate);
-    }
-
-    private static string? NormalizeDescription(string? description)
-    {
-        return string.IsNullOrWhiteSpace(description) ? null : description.Trim();
     }
 
     private static GameConsoleResult ToResponse(GameConsole console)

@@ -4,10 +4,10 @@ defineOptions({ inheritAttrs: false })
 defineProps({
   id: {
     type: String,
-    required: true,
+    default: undefined,
   },
   modelValue: {
-    type: String,
+    type: [String, Number],
     default: '',
   },
   type: {

@@ -14,5 +14,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        modelBuilder.Entity<Manufacturer>().HasQueryFilter(entity => entity.DeletedAtUtc == null);
+        modelBuilder.Entity<GameConsole>().HasQueryFilter(entity => entity.DeletedAtUtc == null);
+        modelBuilder.Entity<ManufacturerLocation>().HasQueryFilter(entity => entity.DeletedAtUtc == null);
     }
 }

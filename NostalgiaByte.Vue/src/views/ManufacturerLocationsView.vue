@@ -1,18 +1,17 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
+import ResourceListShell from '../components/template/ResourceListShell.vue'
 import PixelButton from '../components/atom/PixelButton.vue'
 import DataTable from '../components/organism/DataTable.vue'
+import { useEditorSession } from '../components/composables/useEditorSession'
 import { useManufacturerLocations } from '../components/composables/useManufacturerLocations'
 import { useConfirmDelete } from '../components/composables/useConfirmDelete'
-import { useAuthStore } from '../stores/authStore'
 
 const { items, loading, error, fetchManufacturerLocations, deleteManufacturerLocation } = useManufacturerLocations()
 const { confirmDelete } = useConfirmDelete()
-const authStore = useAuthStore()
+const { isEditor } = useEditorSession()
 const router = useRouter()
-const isEditor = computed(() => authStore.hasRole('Editor'))
 const columns = [
   { key: 'manufacturer', label: 'MANUFACTURER', sortLabel: 'Sort by manufacturer', value: (item) => item.manufacturerName, sortValue: (item) => item.manufacturerName },
   { key: 'name', label: 'LOCATION', sortLabel: 'Sort by location', value: (item) => item.name, sortValue: (item) => item.name },
@@ -29,30 +28,36 @@ function deleteRecord(location) {
   return confirmDelete(location.name, () => deleteManufacturerLocation(location.id))
 }
 
-onMounted(() => {
-  loadRecords()
-  if (!authStore.user) authStore.loadCurrentUser().catch(() => undefined)
-})
+onMounted(loadRecords)
 </script>
 
 <template>
-  <div class="screen-frame management-screen">
-    <ArcadeHeading label="HI-SCORES" title="LOCATIONS" tone="green" />
-    <div class="management-toolbar">
+  <ResourceListShell
+    title="LOCATIONS"
+    :loading="loading"
+    loading-text="LOADING LOCATIONS..."
+    :error="error"
+    :has-items="items.length > 0"
+    empty-title="NO LOCATIONS FOUND"
+    show-retry
+    @retry="loadRecords"
+  >
+    <template #toolbar>
       <PixelButton to="/map" variant="secondary">VIEW MAP</PixelButton>
       <PixelButton v-if="isEditor" to="/locations/new" variant="primary">ADD LOCATION</PixelButton>
-    </div>
-    <div v-if="error" class="error-panel" role="alert"><strong>ARCHIVE ERROR</strong><p>{{ error }}</p><PixelButton variant="secondary" @click="loadRecords">RETRY</PixelButton></div>
-    <div v-if="loading" class="empty-panel" role="status"><strong>LOADING LOCATIONS...</strong></div>
+    </template>
+
     <DataTable
-      v-else-if="items.length" :items="items" :columns="columns"
-      :default-sort="{ key: 'manufacturer', direction: 'asc' }" label="Manufacturer locations" :show-actions="isEditor"
+      :items="items"
+      :columns="columns"
+      :default-sort="{ key: 'manufacturer', direction: 'asc' }"
+      label="Manufacturer locations"
+      :show-actions="isEditor"
     >
       <template #actions="{ item }">
         <PixelButton variant="secondary" :disabled="loading" @click="router.push({ name: 'manufacturer-location-edit', params: { id: item.id } })">EDIT</PixelButton>
         <PixelButton variant="secondary" class="pixel-btn--danger" :disabled="loading" @click="deleteRecord(item)">DELETE</PixelButton>
       </template>
     </DataTable>
-    <div v-else-if="!error" class="empty-panel"><strong>NO LOCATIONS FOUND</strong></div>
-  </div>
+  </ResourceListShell>
 </template>

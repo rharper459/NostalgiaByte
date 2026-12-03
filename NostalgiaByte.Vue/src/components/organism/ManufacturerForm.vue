@@ -1,6 +1,7 @@
 <script setup>
 import { reactive, watch } from 'vue'
 import { dateInputValue } from '../../utils/dates'
+import PixelInput from '../atom/PixelInput.vue'
 import FormField from '../molecule/FormField.vue'
 import FormActions from '../molecule/FormActions.vue'
 
@@ -80,19 +81,19 @@ function submitForm() {
   <form class="resource-form" novalidate @submit.prevent="submitForm" @input="emit('clear-server-errors')" @change="emit('clear-server-errors')">
     <div class="resource-form__grid">
       <FormField label="MANUFACTURER NAME *" :error="errors.name || serverErrors.name">
-        <input v-model="form.name" class="pixel-input" maxlength="100" required>
+        <PixelInput id="manufacturer-name" v-model="form.name" maxlength="100" required />
       </FormField>
 
       <FormField label="COUNTRY OF ORIGIN *" :error="errors.countryOfOrigin || serverErrors.countryOfOrigin">
-        <input v-model="form.countryOfOrigin" class="pixel-input" maxlength="100" required>
+        <PixelInput id="manufacturer-country" v-model="form.countryOfOrigin" maxlength="100" required />
       </FormField>
 
       <FormField label="FOUNDED DATE *" :error="errors.foundedDate || serverErrors.foundedDate">
-        <input v-model="form.foundedDate" class="pixel-input" type="date" required>
+        <PixelInput id="manufacturer-founded-date" v-model="form.foundedDate" type="date" required />
       </FormField>
 
       <FormField label="NO LONGER ACTIVE DATE" :error="errors.noLongerActiveDate || serverErrors.noLongerActiveDate">
-        <input v-model="form.noLongerActiveDate" class="pixel-input" type="date">
+        <PixelInput id="manufacturer-closed-date" v-model="form.noLongerActiveDate" type="date" />
       </FormField>
     </div>
 

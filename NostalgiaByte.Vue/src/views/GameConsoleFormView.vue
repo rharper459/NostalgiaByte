@@ -5,7 +5,7 @@ import {
   createEmptyGameConsole,
   useGameConsoles,
 } from '../components/composables/useGameConsoles'
-import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
+import ResourceFormShell from '../components/template/ResourceFormShell.vue'
 import GameConsoleForm from '../components/organism/GameConsoleForm.vue'
 
 const route = useRoute()
@@ -62,30 +62,14 @@ onMounted(loadForm)
 </script>
 
 <template>
-  <div class="screen-frame management-screen">
-    <ArcadeHeading
-      label="EDITOR MODE"
-      :title="isEdit ? 'UPDATE CONSOLE' : 'ADD CONSOLE'"
-      tone="cyan"
-      description="Enter the hardware record details below."
-    />
-
-    <div v-if="!ready && error" class="error-panel" role="alert">
-      <strong>COULD NOT LOAD RECORD</strong>
-      <p>{{ error }}</p>
-    </div>
-
-    <div v-else-if="!ready || manufacturersLoading" class="empty-panel" role="status">
-      <strong>LOADING FORM...</strong>
-    </div>
-
-    <div v-if="ready && error" class="error-panel" role="alert">
-      <strong>COULD NOT SAVE RECORD</strong>
-      <p>{{ error }}</p>
-    </div>
-
+  <ResourceFormShell
+    :title="isEdit ? 'UPDATE CONSOLE' : 'ADD CONSOLE'"
+    description="Enter the hardware record details below."
+    :ready="ready"
+    :loading="manufacturersLoading"
+    :error="error"
+  >
     <GameConsoleForm
-      v-if="ready"
       :model-value="record"
       :manufacturers="manufacturers"
       :server-errors="fieldErrors"
@@ -95,5 +79,5 @@ onMounted(loadForm)
       @clear-server-errors="clearError"
       @cancel="cancel"
     />
-  </div>
+  </ResourceFormShell>
 </template>

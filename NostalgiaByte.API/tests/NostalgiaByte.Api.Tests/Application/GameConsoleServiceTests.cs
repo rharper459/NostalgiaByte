@@ -118,7 +118,7 @@ public sealed class GameConsoleServiceTests
         // Arrange
         var founded = new DateTime(1900, 1, 1);
         var console = new GameConsole { Id = 1, Name = "Old", ManufacturerId = 1, ReleaseDate = founded };
-        consoles.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(console);
+        consoles.Setup(repository => repository.GetByIdForUpdateAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(console);
         manufacturers.Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ManufacturerReadModel(1, "Maker", "Japan", founded, null, founded, founded, 0));
         var service = CreateService();

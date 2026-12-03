@@ -6,7 +6,7 @@ import {
   createEmptyManufacturer,
   useManufacturers,
 } from '../components/composables/useManufacturers'
-import ArcadeHeading from '../components/molecule/ArcadeHeading.vue'
+import ResourceFormShell from '../components/template/ResourceFormShell.vue'
 import ManufacturerForm from '../components/organism/ManufacturerForm.vue'
 
 const route = useRoute()
@@ -64,30 +64,13 @@ onMounted(loadForm)
 </script>
 
 <template>
-  <div class="screen-frame management-screen">
-    <ArcadeHeading
-      label="EDITOR MODE"
-      :title="isEdit ? 'UPDATE MANUFACTURER' : 'ADD MANUFACTURER'"
-      tone="cyan"
-      description="Enter the manufacturer record details below."
-    />
-
-    <div v-if="!ready && error" class="error-panel" role="alert">
-      <strong>COULD NOT LOAD RECORD</strong>
-      <p>{{ error }}</p>
-    </div>
-
-    <div v-else-if="!ready" class="empty-panel" role="status">
-      <strong>LOADING FORM...</strong>
-    </div>
-
-    <div v-if="ready && error" class="error-panel" role="alert">
-      <strong>COULD NOT SAVE RECORD</strong>
-      <p>{{ error }}</p>
-    </div>
-
+  <ResourceFormShell
+    :title="isEdit ? 'UPDATE MANUFACTURER' : 'ADD MANUFACTURER'"
+    description="Enter the manufacturer record details below."
+    :ready="ready"
+    :error="error"
+  >
     <ManufacturerForm
-      v-if="ready"
       :model-value="record"
       :consoles="consoles"
       :server-errors="fieldErrors"
@@ -97,5 +80,5 @@ onMounted(loadForm)
       @clear-server-errors="clearError"
       @cancel="cancel"
     />
-  </div>
+  </ResourceFormShell>
 </template>

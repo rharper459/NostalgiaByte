@@ -29,16 +29,14 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
     {
         return dbContext.ManufacturerLocations
             .AsNoTracking()
-            .SingleOrDefaultAsync(
-                location => location.Id == id && location.DeletedAtUtc == null,
-                cancellationToken);
+            .SingleOrDefaultAsync(location => location.Id == id, cancellationToken);
     }
 
     public Task<bool> HasCurrentPrimaryAsync(int manufacturerId, int? exceptId, CancellationToken cancellationToken)
     {
         return dbContext.ManufacturerLocations.AnyAsync(location =>
             location.ManufacturerId == manufacturerId && location.Id != exceptId &&
-            location.IsPrimary && location.ValidToDate == null && location.DeletedAtUtc == null,
+            location.IsPrimary && location.ValidToDate == null,
             cancellationToken);
     }
 
@@ -47,13 +45,7 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
         CancellationToken cancellationToken)
     {
         await dbContext.ManufacturerLocations.AddAsync(location, cancellationToken);
-        await UniqueConstraintSave.SaveAsync(
-            dbContext,
-            "IX_ManufacturerLocations_ManufacturerID_IsPrimary",
-            "primary_location_exists",
-            "IsPrimary",
-            "This manufacturer already has a current primary location.",
-            cancellationToken);
+        await SaveAsync(cancellationToken);
         return location;
     }
 
@@ -62,7 +54,27 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
         CancellationToken cancellationToken)
     {
         dbContext.ManufacturerLocations.Update(location);
-        await UniqueConstraintSave.SaveAsync(
+        await SaveAsync(cancellationToken);
+    }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var location = await dbContext.ManufacturerLocations
+            .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+
+        if (location is null)
+        {
+            return false;
+        }
+
+        location.MarkDeleted(DateTime.UtcNow);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private Task SaveAsync(CancellationToken cancellationToken)
+    {
+        return UniqueConstraintSave.SaveAsync(
             dbContext,
             "IX_ManufacturerLocations_ManufacturerID_IsPrimary",
             "primary_location_exists",
@@ -71,41 +83,18 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
             cancellationToken);
     }
 
-    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
-    {
-        var location = await dbContext.ManufacturerLocations
-            .SingleOrDefaultAsync(
-                item => item.Id == id && item.DeletedAtUtc == null,
-                cancellationToken);
-
-        if (location is null)
-        {
-            return false;
-        }
-
-        var deletedAtUtc = DateTime.UtcNow;
-        location.DeletedAtUtc = deletedAtUtc;
-        location.UpdatedAtUtc = deletedAtUtc;
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return true;
-    }
-
     private IQueryable<ManufacturerLocationReadModel> QueryWithManufacturerDetails(int? id = null)
     {
         return from location in dbContext.ManufacturerLocations.AsNoTracking()
                join manufacturer in dbContext.Manufacturers.AsNoTracking()
                    on location.ManufacturerId equals manufacturer.Id
-               where location.DeletedAtUtc == null
-                   && manufacturer.DeletedAtUtc == null
-                   && (id == null || location.Id == id)
+               where id == null || location.Id == id
                orderby location.Name, location.Id
                select new ManufacturerLocationReadModel(
                    location.Id,
                    location.ManufacturerId,
                    manufacturer.Name,
-                   dbContext.GameConsoles.Count(console =>
-                       console.ManufacturerId == manufacturer.Id &&
-                       console.DeletedAtUtc == null),
+                   dbContext.GameConsoles.Count(console => console.ManufacturerId == manufacturer.Id),
                    location.Name,
                    location.Latitude,
                    location.Longitude,
