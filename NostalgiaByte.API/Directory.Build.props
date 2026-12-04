@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Workaround for .NET 10 SDK GitHub SourceLink rejecting 64-char SHA-256 Git commit IDs (dotnet/sourcelink#1097) -->
+    <SuppressImplicitGitSourceLink>true</SuppressImplicitGitSourceLink>
+  </PropertyGroup>
+</Project>
