@@ -25,7 +25,6 @@ internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IG
     public Task<GameConsole?> GetByIdForUpdateAsync(int id, CancellationToken cancellationToken)
     {
         return dbContext.GameConsoles
-            .AsNoTracking()
             .SingleOrDefaultAsync(console => console.Id == id, cancellationToken);
     }
 
@@ -49,7 +48,6 @@ internal sealed class GameConsoleRepository(ApplicationDbContext dbContext) : IG
         GameConsole console,
         CancellationToken cancellationToken)
     {
-        dbContext.GameConsoles.Update(console);
         await SaveAsync(cancellationToken);
     }
 

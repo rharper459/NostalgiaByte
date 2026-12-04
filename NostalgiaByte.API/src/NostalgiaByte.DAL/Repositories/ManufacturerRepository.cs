@@ -6,7 +6,9 @@ using NostalgiaByte.DAO;
 
 namespace NostalgiaByte.DAL.Repositories;
 
-internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : IManufacturerRepository
+internal sealed class ManufacturerRepository(
+    ApplicationDbContext dbContext,
+    IManufacturerWriteCoordinator writeCoordinator) : IManufacturerRepository
 {
     public async Task<IReadOnlyList<ManufacturerReadModel>> GetAllAsync(
         CancellationToken cancellationToken)
@@ -28,7 +30,6 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         CancellationToken cancellationToken)
     {
         return dbContext.Manufacturers
-            .AsNoTracking()
             .SingleOrDefaultAsync(manufacturer => manufacturer.Id == id, cancellationToken);
     }
 
@@ -45,11 +46,18 @@ internal sealed class ManufacturerRepository(ApplicationDbContext dbContext) : I
         Manufacturer manufacturer,
         CancellationToken cancellationToken)
     {
-        dbContext.Manufacturers.Update(manufacturer);
         await SaveAsync(cancellationToken);
     }
 
-    public async Task<ManufacturerDeletionResult> DeleteAsync(int id, CancellationToken cancellationToken)
+    public Task<ManufacturerDeletionResult> DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        return writeCoordinator.ExecuteAsync(
+            id,
+            () => DeleteCoreAsync(id, cancellationToken),
+            cancellationToken);
+    }
+
+    private async Task<ManufacturerDeletionResult> DeleteCoreAsync(int id, CancellationToken cancellationToken)
     {
         var manufacturer = await dbContext.Manufacturers
             .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);

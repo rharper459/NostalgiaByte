@@ -6,7 +6,10 @@ using NostalgiaByte.Domain;
 
 namespace NostalgiaByte.Application.Services;
 
-internal sealed class ManufacturerLocationService(IManufacturerLocationRepository repository, IManufacturerRepository manufacturers) : IManufacturerLocationService
+internal sealed class ManufacturerLocationService(
+    IManufacturerLocationRepository repository,
+    IManufacturerRepository manufacturers,
+    IManufacturerWriteCoordinator writeCoordinator) : IManufacturerLocationService
 {
     public async Task<IReadOnlyList<ManufacturerLocationResult>> GetAllAsync(
         CancellationToken cancellationToken)
@@ -29,21 +32,24 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         ManufacturerLocationDetails request,
         CancellationToken cancellationToken)
     {
-        var manufacturer = await ValidateAsync(request, null, cancellationToken);
-        var location = new ManufacturerLocation
+        return await writeCoordinator.ExecuteAsync(request.ManufacturerId, async () =>
         {
-            ManufacturerId = request.ManufacturerId,
-            Name = request.Name.Trim(),
-            Latitude = request.Latitude,
-            Longitude = request.Longitude,
-            IsPrimary = request.IsPrimary,
-            ValidFromDate = request.ValidFromDate,
-            ValidToDate = request.ValidToDate,
-            Description = request.Description.NormalizeOptional()
-        };
+            var manufacturer = await ValidateAsync(request, null, cancellationToken);
+            var location = new ManufacturerLocation
+            {
+                ManufacturerId = request.ManufacturerId,
+                Name = request.Name.Trim(),
+                Latitude = request.Latitude,
+                Longitude = request.Longitude,
+                IsPrimary = request.IsPrimary,
+                ValidFromDate = request.ValidFromDate,
+                ValidToDate = request.ValidToDate,
+                Description = request.Description.NormalizeOptional()
+            };
 
-        await repository.CreateAsync(location, cancellationToken);
-        return ToResponse(location, manufacturer);
+            await repository.CreateAsync(location, cancellationToken);
+            return ToResponse(location, manufacturer);
+        }, cancellationToken);
     }
 
     public async Task UpdateAsync(
@@ -51,21 +57,25 @@ internal sealed class ManufacturerLocationService(IManufacturerLocationRepositor
         ManufacturerLocationDetails request,
         CancellationToken cancellationToken)
     {
-        var location = await repository.GetByIdForUpdateAsync(id, cancellationToken)
-            ?? throw new ResourceNotFoundException($"Manufacturer location '{id}' was not found.");
+        await writeCoordinator.ExecuteAsync(request.ManufacturerId, async () =>
+        {
+            var location = await repository.GetByIdForUpdateAsync(id, cancellationToken)
+                ?? throw new ResourceNotFoundException($"Manufacturer location '{id}' was not found.");
 
-        await ValidateAsync(request, id, cancellationToken);
-        location.ManufacturerId = request.ManufacturerId;
-        location.Name = request.Name.Trim();
-        location.Latitude = request.Latitude;
-        location.Longitude = request.Longitude;
-        location.IsPrimary = request.IsPrimary;
-        location.ValidFromDate = request.ValidFromDate;
-        location.ValidToDate = request.ValidToDate;
-        location.Description = request.Description.NormalizeOptional();
-        location.UpdatedAtUtc = DateTime.UtcNow;
+            await ValidateAsync(request, id, cancellationToken);
+            location.ManufacturerId = request.ManufacturerId;
+            location.Name = request.Name.Trim();
+            location.Latitude = request.Latitude;
+            location.Longitude = request.Longitude;
+            location.IsPrimary = request.IsPrimary;
+            location.ValidFromDate = request.ValidFromDate;
+            location.ValidToDate = request.ValidToDate;
+            location.Description = request.Description.NormalizeOptional();
+            location.UpdatedAtUtc = DateTime.UtcNow;
 
-        await repository.UpdateAsync(location, cancellationToken);
+            await repository.UpdateAsync(location, cancellationToken);
+            return true;
+        }, cancellationToken);
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)

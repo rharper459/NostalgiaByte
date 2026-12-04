@@ -172,5 +172,5 @@ public sealed class GameConsoleServiceTests
         await Assert.ThrowsAsync<ResourceNotFoundException>(() => service.DeleteAsync(42, default));
     }
 
-    private GameConsoleService CreateService() => new(consoles.Object, manufacturers.Object);
+    private GameConsoleService CreateService() => new(consoles.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
 }

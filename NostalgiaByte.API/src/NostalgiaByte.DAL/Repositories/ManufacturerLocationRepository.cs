@@ -28,7 +28,6 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
         CancellationToken cancellationToken)
     {
         return dbContext.ManufacturerLocations
-            .AsNoTracking()
             .SingleOrDefaultAsync(location => location.Id == id, cancellationToken);
     }
 
@@ -53,7 +52,6 @@ internal sealed class ManufacturerLocationRepository(ApplicationDbContext dbCont
         ManufacturerLocation location,
         CancellationToken cancellationToken)
     {
-        dbContext.ManufacturerLocations.Update(location);
         await SaveAsync(cancellationToken);
     }
 

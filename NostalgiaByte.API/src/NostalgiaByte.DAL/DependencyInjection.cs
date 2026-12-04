@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<IGameConsoleRepository, GameConsoleRepository>();
         services.AddScoped<IManufacturerRepository, ManufacturerRepository>();
         services.AddScoped<IManufacturerLocationRepository, ManufacturerLocationRepository>();
+        services.AddScoped<IManufacturerWriteCoordinator, ManufacturerWriteCoordinator>();
 
         return services;
     }

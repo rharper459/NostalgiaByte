@@ -36,7 +36,7 @@ public sealed class DomainValidationTests
     public async Task CreateConsole_InvalidDates_RejectsRequestWithoutSaving(string expectedField)
     {
         // Arrange: Initializes objects and sets the value of the data that is passed to the method under test.
-        var service = new GameConsoleService(consoles.Object, manufacturers.Object);
+        var service = new GameConsoleService(consoles.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
         var request = InvalidConsoleDates(expectedField);
 
         // Act: Invokes the method under test with the arranged parameters.
@@ -53,7 +53,7 @@ public sealed class DomainValidationTests
     public async Task UpdateConsole_InvalidDates_RejectsRequestWithoutSaving(string expectedField)
     {
         // Arrange
-        var service = new GameConsoleService(consoles.Object, manufacturers.Object);
+        var service = new GameConsoleService(consoles.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
         var request = InvalidConsoleDates(expectedField);
 
         // Act
@@ -114,7 +114,7 @@ public sealed class DomainValidationTests
     public async Task CreateConsole_SameDayDates_SavesConsole()
     {
         // Arrange
-        var service = new GameConsoleService(consoles.Object, manufacturers.Object);
+        var service = new GameConsoleService(consoles.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
         var request = new GameConsoleDetails { Name = "Console", ManufacturerId = 1, ReleaseDate = Founded, DiscontinuedDate = Founded };
 
         // Act
@@ -142,7 +142,7 @@ public sealed class DomainValidationTests
     public async Task ConsoleRequiresAnExistingManufacturer()
     {
         // Arrange
-        var service = new GameConsoleService(consoles.Object, manufacturers.Object);
+        var service = new GameConsoleService(consoles.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
 
         // Act
         var exception = await Assert.ThrowsAsync<DomainValidationException>(() => service.CreateAsync(
@@ -157,7 +157,7 @@ public sealed class DomainValidationTests
     public async Task CreateLocation_EndBeforeStart_RejectsRequestWithoutSaving()
     {
         // Arrange
-        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
         var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, ValidFromDate = Founded, ValidToDate = Founded.AddDays(-1) };
 
         // Act
@@ -172,7 +172,7 @@ public sealed class DomainValidationTests
     public async Task UpdateLocation_EndBeforeStart_RejectsRequestWithoutSaving()
     {
         // Arrange
-        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
         var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, ValidFromDate = Founded, ValidToDate = Founded.AddDays(-1) };
 
         // Act
@@ -188,7 +188,7 @@ public sealed class DomainValidationTests
     {
         // Arrange
         locations.Setup(repository => repository.HasCurrentPrimaryAsync(1, null, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
         var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, IsPrimary = true };
 
         // Act
@@ -204,7 +204,7 @@ public sealed class DomainValidationTests
     {
         // Arrange
         locations.Setup(repository => repository.HasCurrentPrimaryAsync(1, 1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
         var request = new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, IsPrimary = true };
 
         // Act
@@ -220,7 +220,7 @@ public sealed class DomainValidationTests
     {
         // Arrange
         locations.Setup(repository => repository.HasCurrentPrimaryAsync(1, It.IsAny<int?>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
 
         // Act
         await service.CreateAsync(new ManufacturerLocationDetails { Name = "Old office", ManufacturerId = 1, IsPrimary = true, ValidFromDate = Founded, ValidToDate = Founded }, default);
@@ -233,7 +233,7 @@ public sealed class DomainValidationTests
     public async Task UpdatingPrimaryExcludesThatLocationFromTheDuplicateCheck()
     {
         // Arrange
-        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object);
+        var service = new ManufacturerLocationService(locations.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
 
         // Act
         await service.UpdateAsync(1, new ManufacturerLocationDetails { Name = "Office", ManufacturerId = 1, IsPrimary = true }, default);

@@ -179,5 +179,5 @@ public sealed class ManufacturerLocationServiceTests
         locations.Verify(repository => repository.UpdateAsync(It.IsAny<ManufacturerLocation>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    private ManufacturerLocationService CreateService() => new(locations.Object, manufacturers.Object);
+    private ManufacturerLocationService CreateService() => new(locations.Object, manufacturers.Object, new TestManufacturerWriteCoordinator());
 }
