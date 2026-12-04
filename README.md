@@ -16,12 +16,11 @@ A small full-stack starter inspired by retro gaming consoles.
 
 ## Get the project
 
-Clone the repository and switch to the handover branch:
+Clone the repository:
 
 ```powershell
 git clone https://github.com/rharper459/NostalgiaByte.git
 cd NostalgiaByte
-git switch Develop
 ```
 
 The commands below use PowerShell and assume a fresh local development database. They download dependencies and create or update a SQL Server database. Do not point them at an existing or shared database without permission.
