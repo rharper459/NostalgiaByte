@@ -1,0 +1,8 @@
+<Solution>
+	<Project Path="src/NostalgiaByte.Api/NostalgiaByte.Api.csproj" />
+	<Project Path="src/NostalgiaByte.Application/NostalgiaByte.Application.csproj" />
+	<Project Path="src/NostalgiaByte.DAL/NostalgiaByte.DAL.csproj" />
+	<Project Path="src/NostalgiaByte.DAO/NostalgiaByte.DAO.csproj" />
+	<Project Path="src/NostalgiaByte.Domain/NostalgiaByte.Domain.csproj" />
+	<Project Path="tests/NostalgiaByte.Api.Tests/NostalgiaByte.Api.Tests.csproj" />
+</Solution>

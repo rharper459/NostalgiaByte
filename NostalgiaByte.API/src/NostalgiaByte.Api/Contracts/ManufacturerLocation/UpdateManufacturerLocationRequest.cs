@@ -1,0 +1,3 @@
+namespace NostalgiaByte.Api.Contracts.ManufacturerLocation;
+
+public sealed class UpdateManufacturerLocationRequest : ManufacturerLocationRequest;

@@ -10,6 +10,8 @@
 *.userosscache
 *.sln.docstates
 *.env
+.env.*
+!.env.example
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -424,3 +426,11 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Local environment and workspace state
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+/NostalgiaByte.code-workspace
+/docs/active-plan/session_context.md

@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API: Launch",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/NostalgiaByte.API/src/NostalgiaByte.Api/bin/Debug/net10.0/NostalgiaByte.Api.dll",
+      "cwd": "${workspaceFolder}/NostalgiaByte.API/src/NostalgiaByte.Api",
+      "preLaunchTask": "API: build",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Vue: Launch",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm.cmd run dev -- --host localhost",
+      "cwd": "${workspaceFolder}/NostalgiaByte.Vue"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "API + Vue: Launch Together",
+      "configurations": [
+        "API: Launch",
+        "Vue: Launch"
+      ],
+      "stopAll": true
+    }
+  ]
+}

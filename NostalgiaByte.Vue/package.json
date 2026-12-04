@@ -1,0 +1,26 @@
+{
+  "name": "nostalgiabyte-vue",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "axios": "^1.21.1",
+    "maplibre-gl": "^6.20.0",
+    "pinia": "^4.1.0",
+    "sweetalert2": "^11.26.26",
+    "vee-validate": "^4.15.1",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.0",
+    "yup": "^1.7.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.11",
+    "vite": "^8.4.0"
+  }
+}
